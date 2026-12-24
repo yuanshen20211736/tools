@@ -475,6 +475,7 @@
 
   /* ---------- navigation ---------- */
   var TOOLS = [
+    ["ai-art","AI 画图","ai 画图 绘画 生成图片 stable diffusion"],
     ["mail","无限邮箱","邮箱 地址 生成 dynv6"],
     ["calc","计算器","计算 加减乘除"],
     ["unit","单位换算","长度 重量 温度 面积 换算"],
@@ -507,7 +508,7 @@
       $("panel").scrollIntoView({behavior:"smooth", block:"start"});
     }
   }
-  showTool("mail");
+  showTool("ai-art");
   $("toolSearch").addEventListener("input", function(){
     var q = this.value.trim().toLowerCase();
     Array.prototype.forEach.call(nav.children, function(b){
