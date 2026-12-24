@@ -1,0 +1,972 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>小工具网站</title>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<style>
+  :root{
+    --bg:#e9eff2; --surface:#ffffff; --surface2:#f2f6f7; --ink:#13222d; --muted:#5b6d78;
+    --line:#d5e0e5; --accent:#0f766e; --accent-ink:#ffffff; --accent-soft:#d9efec;
+    --warm:#e85d26; --warm-soft:#fde9df; --danger:#c2410c;
+    --shadow:0 10px 30px rgba(19,34,45,.08);
+    --radius:16px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0c141b; --surface:#15222d; --surface2:#1b2c3a; --ink:#e8f1f5; --muted:#9db2be;
+      --line:#2a3d4b; --accent:#2dd4bf; --accent-ink:#06231f; --accent-soft:#123b38;
+      --warm:#fb923c; --warm-soft:#3a2415; --danger:#fb923c;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+    line-height:1.55;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer;min-height:42px}
+  input,select{min-height:44px}
+  :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+  .top{
+    background:linear-gradient(135deg,#0b2e35 0%,#0f4c4a 58%,#0f766e 100%);
+    color:#eefaf8; padding:28px 20px 24px;
+  }
+  .top-inner{max-width:1120px;margin:0 auto;display:flex;flex-wrap:wrap;gap:18px;align-items:end;justify-content:space-between}
+  .top h1{margin:0;font-size:clamp(28px,5vw,42px);letter-spacing:.02em;line-height:1.15}
+  .top p{margin:8px 0 0;color:#bfe3dd;max-width:560px}
+  .clock{text-align:right;font-variant-numeric:tabular-nums}
+  .clock .time{font-size:clamp(26px,4vw,36px);font-weight:700;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  .clock .date{color:#bfe3dd;font-size:14px}
+
+  .layout{max-width:1120px;margin:0 auto;padding:20px;display:grid;grid-template-columns:250px 1fr;gap:20px;align-items:start}
+  .side{position:sticky;top:16px}
+  .search{width:100%;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+  .nav{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+  .nav button{
+    display:flex;align-items:center;gap:10px;text-align:left;padding:10px 12px;
+    border:1px solid transparent;border-radius:12px;background:transparent;color:var(--ink);
+  }
+  .nav button:hover{background:var(--surface)}
+  .nav button.active{background:var(--surface);border-color:var(--line);box-shadow:var(--shadow);font-weight:700}
+  .nav .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none}
+  .nav button:nth-child(3n) .dot{background:var(--warm)}
+  .nav small{margin-left:auto;color:var(--muted);font-weight:400}
+
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px;min-height:520px}
+  .tool{display:none}
+  .tool.active{display:block}
+  .tool h2{margin:0 0 4px;font-size:24px}
+  .tool .desc{margin:0 0 20px;color:var(--muted)}
+  label{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
+  .field{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface2)}
+  textarea.field{min-height:120px;resize:vertical}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+  .btn{
+    border:1px solid var(--line);background:var(--surface2);border-radius:10px;padding:9px 16px;font-weight:600;
+  }
+  .btn:hover{border-color:var(--accent)}
+  .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  .btn.warm{background:var(--warm);color:#fff;border-color:var(--warm)}
+  .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .result{
+    margin-top:18px;background:var(--accent-soft);border-radius:12px;padding:16px;
+    font-size:18px;word-break:break-all;
+  }
+  .result .big{font-size:clamp(24px,5vw,36px);font-weight:800;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;line-height:1.25}
+  .result .sub{color:var(--muted);font-size:14px;margin-top:4px}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  .hint{color:var(--muted);font-size:14px}
+  .toast{
+    position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    transform:translate(-50%,80px);background:var(--ink);color:var(--bg);
+    padding:11px 20px;border-radius:999px;font-weight:600;transition:transform .25s ease;z-index:50;pointer-events:none;
+    max-width:90vw;text-align:center;
+  }
+  .toast.show{transform:translate(-50%,0)}
+
+  /* calculator */
+  .calc{max-width:380px}
+  .calc-display{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:16px;text-align:right;min-height:92px}
+  .calc-expr{color:var(--muted);min-height:24px;font-family:ui-monospace,Menlo,monospace;word-break:break-all}
+  .calc-now{font-size:40px;font-weight:800;font-family:ui-monospace,Menlo,monospace;word-break:break-all;line-height:1.2}
+  .calc-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:12px}
+  .calc-keys button{height:58px;border-radius:12px;border:1px solid var(--line);background:var(--surface2);font-size:20px;font-weight:600}
+  .calc-keys button:active{transform:scale(.97)}
+  .calc-keys .op{background:var(--accent-soft);color:var(--accent)}
+  .calc-keys .eq{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  .calc-keys .clear{background:var(--warm-soft);color:var(--danger)}
+
+  .pills{display:flex;flex-wrap:wrap;gap:9px;margin-top:8px}
+  .pill{border:1px solid var(--line);background:var(--surface2);border-radius:999px;padding:8px 16px;font-weight:600}
+  .pill[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  input[type="range"]{width:100%;accent-color:var(--accent);min-height:36px}
+
+  .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-top:16px}
+  .stat{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center}
+  .stat b{display:block;font-size:26px;font-variant-numeric:tabular-nums}
+  .stat span{color:var(--muted);font-size:13px}
+
+  .count-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px}
+  .count-grid .stat b{font-size:clamp(24px,5vw,38px);font-family:ui-monospace,Menlo,monospace}
+
+  .swatch{height:120px;border-radius:12px;border:1px solid var(--line);margin-top:16px;display:flex;align-items:end;padding:12px}
+  .swatch span{background:rgba(0,0,0,.55);color:#fff;padding:3px 10px;border-radius:999px;font-family:ui-monospace,Menlo,monospace;font-size:14px}
+  input[type="color"]{width:100%;height:52px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);padding:4px}
+
+  .qr-box{margin-top:18px;display:flex;justify-content:center}
+  .qr-box svg,.qr-box table{max-width:min(320px,80vw);height:auto;background:#fff;padding:12px;border-radius:12px;border:1px solid var(--line)}
+
+  .stopwatch{font-size:clamp(44px,10vw,72px);font-weight:800;font-family:ui-monospace,Menlo,monospace;text-align:center;padding:18px 0 6px;font-variant-numeric:tabular-nums}
+  .laps{margin:14px 0 0;padding:0;list-style:none}
+  .laps li{display:flex;justify-content:space-between;padding:9px 4px;border-bottom:1px solid var(--line);font-family:ui-monospace,Menlo,monospace}
+
+  .mail-list{margin-top:14px;display:flex;flex-direction:column;gap:9px}
+  .mail-item{display:flex;gap:10px;align-items:center;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:8px 8px 8px 14px}
+  .mail-item code{flex:1;word-break:break-all;font-size:15px}
+  .mail-item button{flex:none;padding:7px 14px}
+
+  footer{max-width:1120px;margin:0 auto;padding:4px 20px 34px;color:var(--muted);font-size:14px}
+
+  @media (max-width:820px){
+    .layout{grid-template-columns:1fr;padding:14px}
+    .side{position:static}
+    .nav{flex-direction:row;flex-wrap:wrap}
+    .nav button{padding:9px 13px;border:1px solid var(--line);background:var(--surface);border-radius:999px}
+    .nav small{display:none}
+    .panel{padding:18px;min-height:0}
+    .row,.row3{grid-template-columns:1fr}
+    .count-grid{grid-template-columns:repeat(2,1fr)}
+    .clock{text-align:left}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none!important;scroll-behavior:auto!important}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <div>
+      <h1>小工具网站</h1>
+      <p>常用的小工具都在这一页：算一算、换一换、抽一抽、生成一个新邮箱地址，点开就能用。</p>
+    </div>
+    <div class="clock" aria-label="当前时间">
+      <div class="time" id="clockTime">--:--:--</div>
+      <div class="date" id="clockDate"></div>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="side">
+    <input class="search" id="toolSearch" type="search" placeholder="搜索工具，如：密码、换算…" aria-label="搜索工具">
+    <nav class="nav" id="toolNav" aria-label="工具列表"></nav>
+  </aside>
+
+  <main class="panel" id="panel">
+
+    <!-- 邮箱生成 -->
+    <section class="tool" id="tool-mail">
+      <h2>无限邮箱地址生成</h2>
+      <p class="desc">你的域名 <span class="mono">foster3452.dynv6.net</span> 已开通 catch-all：任意名字都能收信，全部转发到你的 163 邮箱。给每个网站用一个专属地址，垃圾邮件来自哪一目了然。</p>
+      <label for="mailName">地址名字（留空则随机生成）</label>
+      <input class="field mono" id="mailName" placeholder="例如 taobao、github、shop2026" autocomplete="off">
+      <div class="btns">
+        <button class="btn primary" id="mailGen">生成地址</button>
+        <button class="btn" id="mailRandom5">一次生成 5 个随机地址</button>
+      </div>
+      <div class="mail-list" id="mailList"></div>
+      <p class="hint" style="margin-top:16px">提醒：免费转发每天上限 500 封，只能收信，不能用这些地址发信。</p>
+    </section>
+
+    <!-- 计算器 -->
+    <section class="tool" id="tool-calc">
+      <h2>计算器</h2>
+      <p class="desc">支持键盘输入：数字、+ − * /、回车等于、退格删除。</p>
+      <div class="calc">
+        <div class="calc-display">
+          <div class="calc-expr" id="calcExpr"></div>
+          <div class="calc-now" id="calcNow">0</div>
+        </div>
+        <div class="calc-keys" id="calcKeys"></div>
+      </div>
+    </section>
+
+    <!-- 单位换算 -->
+    <section class="tool" id="tool-unit">
+      <h2>单位换算</h2>
+      <p class="desc">长度、重量、温度、面积、数据大小，一输即换。</p>
+      <label for="unitCat">类别</label>
+      <select class="field" id="unitCat">
+        <option value="length">长度</option>
+        <option value="weight">重量</option>
+        <option value="temp">温度</option>
+        <option value="area">面积</option>
+        <option value="data">数据大小</option>
+        <option value="speed">速度</option>
+      </select>
+      <div class="row">
+        <div>
+          <label for="unitFromVal">数值</label>
+          <input class="field" id="unitFromVal" type="number" inputmode="decimal" value="1">
+          <label for="unitFrom">从</label>
+          <select class="field" id="unitFrom"></select>
+        </div>
+        <div>
+          <label for="unitToVal">结果</label>
+          <input class="field" id="unitToVal" type="number" inputmode="decimal">
+          <label for="unitTo">到</label>
+          <select class="field" id="unitTo"></select>
+        </div>
+      </div>
+      <div class="btns"><button class="btn" id="unitSwap">⇄ 交换单位</button></div>
+      <div class="result" id="unitResult"></div>
+    </section>
+
+    <!-- 倒计时 -->
+    <section class="tool" id="tool-countdown">
+      <h2>倒计时 / 日期差</h2>
+      <p class="desc">选一个目标时间，实时显示还剩多久；也可以算两个日期相差几天。</p>
+      <label for="cdTarget">目标时间</label>
+      <input class="field" id="cdTarget" type="datetime-local">
+      <div class="btns">
+        <button class="btn" data-cd="tomorrow">明天这个时候</button>
+        <button class="btn" data-cd="weekend">本周六</button>
+        <button class="btn" data-cd="newyear">下个元旦</button>
+        <button class="btn" data-cd="monthend">本月底</button>
+      </div>
+      <div class="count-grid">
+        <div class="stat"><b id="cdD">0</b><span>天</span></div>
+        <div class="stat"><b id="cdH">0</b><span>小时</span></div>
+        <div class="stat"><b id="cdM">0</b><span>分钟</span></div>
+        <div class="stat"><b id="cdS">0</b><span>秒</span></div>
+      </div>
+      <p class="hint" id="cdNote" style="margin-top:12px"></p>
+      <hr style="border:none;border-top:1px solid var(--line);margin:26px 0">
+      <div class="row">
+        <div><label for="diffA">开始日期</label><input class="field" id="diffA" type="date"></div>
+        <div><label for="diffB">结束日期</label><input class="field" id="diffB" type="date"></div>
+      </div>
+      <div class="result" id="diffResult">选好两个日期，这里显示相差天数。</div>
+    </section>
+
+    <!-- 随机抽取 -->
+    <section class="tool" id="tool-random">
+      <h2>随机抽取</h2>
+      <p class="desc">纠结吃什么、谁去拿外卖？把选项一行一个写下来，抽一个。</p>
+      <label for="randList">选项（每行一个）</label>
+      <textarea class="field" id="randList">火锅
+烧烤
+麻辣烫
+兰州拉面
+黄焖鸡米饭
+沙县小吃</textarea>
+      <div class="btns">
+        <button class="btn primary" id="randPick">抽一个</button>
+        <button class="btn" id="randCoin">抛硬币</button>
+        <button class="btn" id="randDice">掷骰子</button>
+      </div>
+      <div class="result"><div class="big" id="randResult">？</div><div class="sub" id="randSub">点「抽一个」试试手气</div></div>
+      <div class="row" style="margin-top:8px">
+        <div><label for="randMin">随机数最小值</label><input class="field" id="randMin" type="number" value="1"></div>
+        <div><label for="randMax">随机数最大值</label><input class="field" id="randMax" type="number" value="100"></div>
+      </div>
+      <div class="btns"><button class="btn" id="randNum">生成随机数</button></div>
+    </section>
+
+    <!-- 密码生成 -->
+    <section class="tool" id="tool-password">
+      <h2>密码生成器</h2>
+      <p class="desc">在本机浏览器里生成，不会上传到任何地方。</p>
+      <label for="pwLen">长度：<span id="pwLenVal">16</span> 位</label>
+      <input type="range" id="pwLen" min="6" max="40" value="16">
+      <label>包含字符</label>
+      <div class="pills" id="pwOpts">
+        <button class="pill" data-set="lower" aria-pressed="true">小写字母</button>
+        <button class="pill" data-set="upper" aria-pressed="true">大写字母</button>
+        <button class="pill" data-set="digit" aria-pressed="true">数字</button>
+        <button class="pill" data-set="symbol" aria-pressed="true">符号</button>
+      </div>
+      <div class="btns">
+        <button class="btn primary" id="pwGen">生成密码</button>
+        <button class="btn" id="pwCopy">复制</button>
+      </div>
+      <div class="result"><div class="big mono" id="pwResult" style="font-size:clamp(18px,4vw,26px)">点「生成密码」</div>
+      <div class="sub" id="pwStrength"></div></div>
+    </section>
+
+    <!-- 文字工具 -->
+    <section class="tool" id="tool-text">
+      <h2>文字工具</h2>
+      <p class="desc">字数统计、大小写转换、去空格、Base64 编解码。</p>
+      <label for="textIn">输入文字</label>
+      <textarea class="field" id="textIn" placeholder="把文字粘贴到这里…"></textarea>
+      <div class="stat-grid">
+        <div class="stat"><b id="stChars">0</b><span>总字符</span></div>
+        <div class="stat"><b id="stNoSpace">0</b><span>不含空格</span></div>
+        <div class="stat"><b id="stHan">0</b><span>汉字</span></div>
+        <div class="stat"><b id="stWords">0</b><span>英文单词</span></div>
+        <div class="stat"><b id="stLines">0</b><span>行数</span></div>
+      </div>
+      <div class="btns">
+        <button class="btn" data-text="upper">转大写</button>
+        <button class="btn" data-text="lower">转小写</button>
+        <button class="btn" data-text="trim">去首尾空格</button>
+        <button class="btn" data-text="nospace">去全部空格</button>
+        <button class="btn" data-text="b64e">Base64 编码</button>
+        <button class="btn" data-text="b64d">Base64 解码</button>
+        <button class="btn" id="textCopy">复制结果</button>
+      </div>
+      <label for="textOut">结果</label>
+      <textarea class="field" id="textOut" readonly placeholder="转换结果会出现在这里"></textarea>
+    </section>
+
+    <!-- 颜色 -->
+    <section class="tool" id="tool-color">
+      <h2>颜色转换</h2>
+      <p class="desc">挑一个颜色，拿到 HEX 和 RGB 值，点任意一行即可复制。</p>
+      <label for="colorPick">选择颜色</label>
+      <input type="color" id="colorPick" value="#0f766e">
+      <div class="row">
+        <div><label for="colorHex">HEX</label><input class="field mono" id="colorHex" value="#0F766E" autocomplete="off"></div>
+        <div><label for="colorRgb">RGB</label><input class="field mono" id="colorRgb" value="rgb(15, 118, 110)" autocomplete="off"></div>
+      </div>
+      <div class="swatch" id="colorSwatch"><span id="colorSwatchLabel">#0F766E</span></div>
+      <div class="btns">
+        <button class="btn" id="colorRandom">随机颜色</button>
+        <button class="btn" id="colorCopyHex">复制 HEX</button>
+        <button class="btn" id="colorCopyRgb">复制 RGB</button>
+      </div>
+    </section>
+
+    <!-- 二维码 -->
+    <section class="tool" id="tool-qr">
+      <h2>二维码生成</h2>
+      <p class="desc">把网址或文字变成二维码，手机扫一扫就能打开。</p>
+      <label for="qrText">内容</label>
+      <input class="field" id="qrText" placeholder="例如 https://foster3452.mooo.com" autocomplete="off">
+      <div class="btns">
+        <button class="btn primary" id="qrGen">生成二维码</button>
+        <button class="btn" id="qrDownload">下载图片</button>
+      </div>
+      <div class="qr-box" id="qrBox"><p class="hint">二维码会显示在这里</p></div>
+    </section>
+
+    <!-- 时间戳 -->
+    <section class="tool" id="tool-timestamp">
+      <h2>时间戳转换</h2>
+      <p class="desc">Unix 时间戳和日期时间互相转换。</p>
+      <div class="result" style="margin-top:0">
+        <div class="sub">当前时间戳（秒）</div>
+        <div class="big" id="tsNow">—</div>
+        <div class="sub mono" id="tsNowMs"></div>
+      </div>
+      <label for="tsIn">时间戳（秒或毫秒）→ 日期</label>
+      <input class="field mono" id="tsIn" inputmode="numeric" placeholder="例如 1797933130">
+      <div class="btns"><button class="btn primary" id="tsToDate">转换</button></div>
+      <div class="result" id="tsDateResult">结果会显示在这里</div>
+      <label for="tsDateIn">日期时间 → 时间戳</label>
+      <input class="field" id="tsDateIn" type="datetime-local">
+      <div class="btns"><button class="btn primary" id="tsToStamp">转换</button></div>
+      <div class="result mono" id="tsStampResult">结果会显示在这里</div>
+    </section>
+
+    <!-- BMI -->
+    <section class="tool" id="tool-bmi">
+      <h2>BMI 计算</h2>
+      <p class="desc">身高体重算体质指数，并给出参考范围（中国成人标准）。</p>
+      <div class="row">
+        <div><label for="bmiH">身高（厘米）</label><input class="field" id="bmiH" type="number" inputmode="decimal" placeholder="170"></div>
+        <div><label for="bmiW">体重（公斤）</label><input class="field" id="bmiW" type="number" inputmode="decimal" placeholder="65"></div>
+      </div>
+      <div class="btns"><button class="btn primary" id="bmiCalc">计算</button></div>
+      <div class="result" id="bmiResult">填好身高体重，点「计算」。</div>
+      <p class="hint" style="margin-top:12px">参考：低于 18.5 偏瘦 · 18.5–23.9 正常 · 24–27.9 超重 · 28 及以上肥胖。仅供参考，不代替医生建议。</p>
+    </section>
+
+    <!-- 秒表 -->
+    <section class="tool" id="tool-stopwatch">
+      <h2>秒表 / 计时器</h2>
+      <p class="desc">秒表可记圈；计时器到点会闪烁提醒（保持页面打开）。</p>
+      <div class="stopwatch" id="swDisplay">00:00.00</div>
+      <div class="btns" style="justify-content:center">
+        <button class="btn primary" id="swToggle">开始</button>
+        <button class="btn" id="swLap">记圈</button>
+        <button class="btn" id="swReset">重置</button>
+      </div>
+      <ul class="laps" id="swLaps"></ul>
+      <hr style="border:none;border-top:1px solid var(--line);margin:26px 0">
+      <div class="row">
+        <div><label for="timerMin">计时分钟</label><input class="field" id="timerMin" type="number" min="0" value="5"></div>
+        <div><label for="timerSec">计时秒</label><input class="field" id="timerSec" type="number" min="0" max="59" value="0"></div>
+      </div>
+      <div class="stopwatch" id="timerDisplay" style="font-size:clamp(36px,8vw,56px)">05:00</div>
+      <div class="btns" style="justify-content:center">
+        <button class="btn warm" id="timerToggle">开始计时</button>
+        <button class="btn" id="timerReset">重置</button>
+      </div>
+      <p class="hint" id="timerNote" style="text-align:center"></p>
+    </section>
+
+  </main>
+</div>
+
+<footer>所有工具都在你的浏览器本地运行，输入的内容不会上传。想加新工具，跟我说一声就行。</footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* ---------- toast & copy ---------- */
+  var toastTimer = null;
+  function toast(msg){
+    var t = $("toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2000);
+  }
+  function copyText(text, label){
+    function done(){ toast((label || "已复制") + "：" + (text.length > 40 ? text.slice(0,40) + "…" : text)); }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+    } else fallback();
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); }
+      catch(e){ toast("复制失败，请长按手动复制"); }
+      document.body.removeChild(ta);
+    }
+  }
+
+  /* ---------- clock ---------- */
+  var WEEK = ["日","一","二","三","四","五","六"];
+  function pad(n){ return (n < 10 ? "0" : "") + n; }
+  function tickClock(){
+    var d = new Date();
+    $("clockTime").textContent = pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
+    $("clockDate").textContent = d.getFullYear() + "年" + (d.getMonth()+1) + "月" + d.getDate() + "日 · 星期" + WEEK[d.getDay()];
+    var ts = Math.floor(d.getTime()/1000);
+    $("tsNow").textContent = ts;
+    $("tsNowMs").textContent = "毫秒：" + d.getTime();
+  }
+  tickClock(); setInterval(tickClock, 1000);
+
+  /* ---------- navigation ---------- */
+  var TOOLS = [
+    ["mail","无限邮箱","邮箱 地址 生成 dynv6"],
+    ["calc","计算器","计算 加减乘除"],
+    ["unit","单位换算","长度 重量 温度 面积 换算"],
+    ["countdown","倒计时","日期 天数 倒数"],
+    ["random","随机抽取","抽签 骰子 硬币 随机数 吃什么"],
+    ["password","密码生成","密码 随机 安全"],
+    ["text","文字工具","字数 统计 大小写 base64"],
+    ["color","颜色转换","颜色 hex rgb 取色"],
+    ["qr","二维码","二维码 qr 扫码"],
+    ["timestamp","时间戳","时间戳 unix 转换"],
+    ["bmi","BMI 计算","体重 身高 健康"],
+    ["stopwatch","秒表计时","秒表 计时器 倒计时器"]
+  ];
+  var nav = $("toolNav");
+  TOOLS.forEach(function(t, i){
+    var b = document.createElement("button");
+    b.type = "button"; b.dataset.tool = t[0]; b.dataset.keys = t[1] + " " + t[2];
+    b.innerHTML = '<span class="dot"></span>' + t[1] + (i === 0 ? "<small>你的域名</small>" : "");
+    b.addEventListener("click", function(){ showTool(t[0]); });
+    nav.appendChild(b);
+  });
+  function showTool(id){
+    TOOLS.forEach(function(t){
+      $("tool-" + t[0]).classList.toggle("active", t[0] === id);
+    });
+    Array.prototype.forEach.call(nav.children, function(b){
+      b.classList.toggle("active", b.dataset.tool === id);
+    });
+    if (window.innerWidth <= 820){
+      $("panel").scrollIntoView({behavior:"smooth", block:"start"});
+    }
+  }
+  showTool("mail");
+  $("toolSearch").addEventListener("input", function(){
+    var q = this.value.trim().toLowerCase();
+    Array.prototype.forEach.call(nav.children, function(b){
+      b.style.display = (!q || b.dataset.keys.toLowerCase().indexOf(q) !== -1) ? "" : "none";
+    });
+  });
+
+  /* ---------- mail generator ---------- */
+  var DOMAIN = "foster3452.dynv6.net";
+  function randomName(){
+    var words = ["shop","news","game","app","web","mail","reg","vip","pro","box","hub","go","my","hi","ok"];
+    var w = words[Math.floor(Math.random()*words.length)];
+    var n = Math.floor(100 + Math.random()*900);
+    return w + n;
+  }
+  function addMailItem(addr){
+    var item = document.createElement("div"); item.className = "mail-item";
+    var code = document.createElement("code"); code.textContent = addr;
+    var btn = document.createElement("button"); btn.className = "btn"; btn.textContent = "复制";
+    btn.addEventListener("click", function(){ copyText(addr, "邮箱已复制"); });
+    item.appendChild(code); item.appendChild(btn);
+    $("mailList").prepend(item);
+  }
+  $("mailGen").addEventListener("click", function(){
+    var name = $("mailName").value.trim().toLowerCase().replace(/[^a-z0-9._-]/g, "");
+    if (!name) name = randomName();
+    addMailItem(name + "@" + DOMAIN);
+    toast("地址已生成，点复制就能用");
+  });
+  $("mailRandom5").addEventListener("click", function(){
+    for (var i = 0; i < 5; i++) addMailItem(randomName() + "@" + DOMAIN);
+  });
+  $("mailName").addEventListener("keydown", function(e){ if (e.key === "Enter") $("mailGen").click(); });
+
+  /* ---------- calculator ---------- */
+  var calcCur = "0", calcPrev = null, calcOp = null, calcFresh = true;
+  var OPS = {"+":function(a,b){return a+b;}, "−":function(a,b){return a-b;},
+             "×":function(a,b){return a*b;}, "÷":function(a,b){return b===0?NaN:a/b;}};
+  function calcRender(){
+    $("calcNow").textContent = calcCur;
+    $("calcExpr").textContent = (calcPrev !== null && calcOp) ? (fmtNum(calcPrev) + " " + calcOp) : "";
+  }
+  function fmtNum(n){
+    if (!isFinite(n)) return "错误";
+    var r = Math.round(n * 1e10) / 1e10;
+    return String(r);
+  }
+  function calcInput(k){
+    if (/^[0-9]$/.test(k)){
+      if (calcFresh || calcCur === "0") calcCur = k; else if (calcCur.replace("-","").length < 16) calcCur += k;
+      calcFresh = false;
+    } else if (k === "."){
+      if (calcFresh){ calcCur = "0."; calcFresh = false; }
+      else if (calcCur.indexOf(".") === -1) calcCur += ".";
+    } else if (k === "C"){
+      calcCur = "0"; calcPrev = null; calcOp = null; calcFresh = true;
+    } else if (k === "⌫"){
+      calcCur = calcCur.length > 1 ? calcCur.slice(0,-1) : "0";
+      if (calcCur === "-") calcCur = "0";
+    } else if (k === "±"){
+      if (calcCur !== "0") calcCur = calcCur.charAt(0) === "-" ? calcCur.slice(1) : "-" + calcCur;
+    } else if (k === "%"){
+      calcCur = fmtNum(parseFloat(calcCur) / 100); calcFresh = true;
+    } else if (OPS[k]){
+      var v = parseFloat(calcCur);
+      if (calcPrev !== null && calcOp && !calcFresh){
+        v = OPS[calcOp](calcPrev, v);
+        calcCur = fmtNum(v);
+      }
+      calcPrev = parseFloat(calcCur); calcOp = k; calcFresh = true;
+    } else if (k === "="){
+      if (calcPrev !== null && calcOp){
+        var res = OPS[calcOp](calcPrev, parseFloat(calcCur));
+        $("calcExpr").textContent = fmtNum(calcPrev) + " " + calcOp + " " + calcCur + " =";
+        calcCur = fmtNum(res); calcPrev = null; calcOp = null; calcFresh = true;
+        $("calcNow").textContent = calcCur;
+        return;
+      }
+    }
+    calcRender();
+  }
+  var KEYS = ["C","⌫","%","÷","7","8","9","×","4","5","6","−","1","2","3","+","±","0",".","="];
+  KEYS.forEach(function(k){
+    var b = document.createElement("button"); b.type = "button"; b.textContent = k;
+    if ("÷×−+".indexOf(k) !== -1) b.className = "op";
+    if (k === "=") b.className = "eq";
+    if (k === "C") b.className = "clear";
+    b.addEventListener("click", function(){ calcInput(k); });
+    $("calcKeys").appendChild(b);
+  });
+  document.addEventListener("keydown", function(e){
+    if (!$("tool-calc").classList.contains("active")) return;
+    if (/^[0-9.]$/.test(e.key)) calcInput(e.key);
+    else if (e.key === "+") calcInput("+");
+    else if (e.key === "-") calcInput("−");
+    else if (e.key === "*") calcInput("×");
+    else if (e.key === "/"){ e.preventDefault(); calcInput("÷"); }
+    else if (e.key === "Enter" || e.key === "=") calcInput("=");
+    else if (e.key === "Backspace") calcInput("⌫");
+    else if (e.key === "Escape") calcInput("C");
+  });
+  calcRender();
+
+  /* ---------- unit conversion ---------- */
+  var UNITS = {
+    length:{label:"长度", units:[["毫米",0.001],["厘米",0.01],["米",1],["千米",1000],["英寸",0.0254],["英尺",0.3048],["英里",1609.344],["里",500],["丈",10/3],["尺",1/3],["寸",1/30]]},
+    weight:{label:"重量", units:[["克",0.001],["千克（公斤）",1],["吨",1000],["斤",0.5],["两",0.05],["磅",0.45359237],["盎司",0.028349523125]]},
+    area:{label:"面积", units:[["平方米",1],["平方千米",1e6],["亩",2000/3],["公顷",10000],["平方英尺",0.09290304],["平方英寸",0.00064516]]},
+    data:{label:"数据", units:[["字节 B",1],["KB",1024],["MB",1024*1024],["GB",1024*1024*1024],["TB",1099511627776],["比特 bit",0.125]]},
+    speed:{label:"速度", units:[["米/秒",1],["千米/小时",1/3.6],["英里/小时",0.44704],["节（海里/小时）",0.514444]]},
+    temp:{label:"温度", units:[["摄氏度 ℃",0],["华氏度 ℉",1],["开尔文 K",2]]}
+  };
+  function fillUnits(){
+    var cat = $("unitCat").value;
+    ["unitFrom","unitTo"].forEach(function(id){
+      var sel = $(id); sel.innerHTML = "";
+      UNITS[cat].units.forEach(function(u, i){
+        var o = document.createElement("option"); o.value = i; o.textContent = u[0]; sel.appendChild(o);
+      });
+    });
+    $("unitFrom").value = cat === "length" ? 2 : 0;
+    $("unitTo").value = cat === "length" ? 3 : 1;
+    convertUnit(true);
+  }
+  function tempConvert(v, from, to){
+    var c = from === 0 ? v : from === 1 ? (v - 32) * 5/9 : v - 273.15;
+    return to === 0 ? c : to === 1 ? c * 9/5 + 32 : c + 273.15;
+  }
+  function convertUnit(fromLeft){
+    var cat = $("unitCat").value;
+    var units = UNITS[cat].units;
+    var fi = parseInt($("unitFrom").value, 10), ti = parseInt($("unitTo").value, 10);
+    var src = fromLeft ? $("unitFromVal") : $("unitToVal");
+    var dst = fromLeft ? $("unitToVal") : $("unitFromVal");
+    var v = parseFloat(src.value);
+    if (isNaN(v)){ dst.value = ""; $("unitResult").textContent = "输入数值后自动换算。"; return; }
+    var out;
+    if (cat === "temp"){
+      out = fromLeft ? tempConvert(v, fi, ti) : tempConvert(v, ti, fi);
+    } else {
+      out = fromLeft ? v * units[fi][1] / units[ti][1] : v * units[ti][1] / units[fi][1];
+    }
+    dst.value = Math.round(out * 1e8) / 1e8;
+    var a = fromLeft ? v : out, b = fromLeft ? out : v;
+    $("unitResult").innerHTML = '<span class="big">' + (Math.round(b*1e6)/1e6) + '</span> ' + units[ti][0] +
+      '<div class="sub">' + a + " " + units[fi][0] + " = " + (Math.round(b*1e6)/1e6) + " " + units[ti][0] + "</div>";
+  }
+  $("unitCat").addEventListener("change", fillUnits);
+  $("unitFrom").addEventListener("change", function(){ convertUnit(true); });
+  $("unitTo").addEventListener("change", function(){ convertUnit(true); });
+  $("unitFromVal").addEventListener("input", function(){ convertUnit(true); });
+  $("unitToVal").addEventListener("input", function(){ convertUnit(false); });
+  $("unitSwap").addEventListener("click", function(){
+    var f = $("unitFrom").value; $("unitFrom").value = $("unitTo").value; $("unitTo").value = f;
+    convertUnit(true);
+  });
+  fillUnits();
+
+  /* ---------- countdown & date diff ---------- */
+  function toLocalInput(d){
+    return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()) + "T" + pad(d.getHours()) + ":" + pad(d.getMinutes());
+  }
+  function setCountdown(d, note){
+    $("cdTarget").value = toLocalInput(d);
+    $("cdNote").textContent = note || "";
+    tickCountdown();
+  }
+  function tickCountdown(){
+    var val = $("cdTarget").value;
+    if (!val) return;
+    var diff = new Date(val).getTime() - Date.now();
+    var past = diff < 0; diff = Math.abs(diff);
+    var s = Math.floor(diff/1000);
+    $("cdD").textContent = Math.floor(s/86400);
+    $("cdH").textContent = Math.floor(s%86400/3600);
+    $("cdM").textContent = Math.floor(s%3600/60);
+    $("cdS").textContent = s%60;
+    if (past && !$("cdNote").dataset.locked) $("cdNote").textContent = "这个时间已经过去了，上面显示的是距今时长。";
+  }
+  setInterval(tickCountdown, 1000);
+  $("cdTarget").addEventListener("change", function(){ delete $("cdNote").dataset.locked; $("cdNote").textContent=""; tickCountdown(); });
+  document.querySelectorAll("[data-cd]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var now = new Date(), d;
+      if (b.dataset.cd === "tomorrow"){ d = new Date(now.getTime() + 86400000); setCountdown(d, "目标：明天这个时候"); }
+      else if (b.dataset.cd === "weekend"){
+        d = new Date(now); var add = (6 - now.getDay() + 7) % 7 || 7;
+        d.setDate(now.getDate() + add); d.setHours(9,0,0,0); setCountdown(d, "目标：本周六上午 9 点");
+      }
+      else if (b.dataset.cd === "newyear"){ d = new Date(now.getFullYear()+1, 0, 1, 0, 0, 0); setCountdown(d, "目标：" + (now.getFullYear()+1) + " 年元旦"); }
+      else { d = new Date(now.getFullYear(), now.getMonth()+1, 0, 23, 59, 0); setCountdown(d, "目标：本月最后一天"); }
+      $("cdNote").dataset.locked = "1";
+    });
+  });
+  (function(){ var d = new Date(Date.now() + 86400000); setCountdown(d, "默认目标：明天这个时候，可改成任意时间"); $("cdNote").dataset.locked = "1"; })();
+
+  function dateDiff(){
+    var a = $("diffA").value, b = $("diffB").value;
+    if (!a || !b){ $("diffResult").textContent = "选好两个日期，这里显示相差天数。"; return; }
+    var days = Math.round((new Date(b) - new Date(a)) / 86400000);
+    $("diffResult").innerHTML = '<span class="big">' + Math.abs(days) + '</span> 天' +
+      '<div class="sub">' + a + " 到 " + b + (days >= 0 ? "，相隔 " : "，往前相隔 ") + Math.abs(days) + " 天（约 " +
+      (Math.abs(days)/7).toFixed(1) + " 周）</div>";
+  }
+  $("diffA").addEventListener("change", dateDiff);
+  $("diffB").addEventListener("change", dateDiff);
+  (function(){
+    var now = new Date();
+    $("diffA").value = now.getFullYear() + "-" + pad(now.getMonth()+1) + "-" + pad(now.getDate());
+    var ny = new Date(now.getFullYear()+1, 0, 1);
+    $("diffB").value = ny.getFullYear() + "-01-01";
+    dateDiff();
+  })();
+
+  /* ---------- random ---------- */
+  var randBusy = false;
+  function showRand(main, sub){ $("randResult").textContent = main; $("randSub").textContent = sub || ""; }
+  $("randPick").addEventListener("click", function(){
+    var items = $("randList").value.split("\n").map(function(s){ return s.trim(); }).filter(Boolean);
+    if (!items.length){ showRand("先写几个选项", "每行一个，写好再抽"); return; }
+    if (randBusy) return; randBusy = true;
+    var n = 0;
+    var iv = setInterval(function(){
+      showRand(items[Math.floor(Math.random()*items.length)], "抽取中…");
+      if (++n >= 14){
+        clearInterval(iv); randBusy = false;
+        showRand(items[Math.floor(Math.random()*items.length)], "就它了！不满意可以再抽一次");
+      }
+    }, 70);
+  });
+  $("randCoin").addEventListener("click", function(){
+    showRand(Math.random() < 0.5 ? "正面" : "反面", "抛硬币结果");
+  });
+  $("randDice").addEventListener("click", function(){
+    showRand(String(1 + Math.floor(Math.random()*6)) + " 点", "掷骰子结果");
+  });
+  $("randNum").addEventListener("click", function(){
+    var min = parseInt($("randMin").value, 10), max = parseInt($("randMax").value, 10);
+    if (isNaN(min) || isNaN(max)){ toast("请填好最小值和最大值"); return; }
+    if (min > max){ var t = min; min = max; max = t; }
+    showRand(String(min + Math.floor(Math.random() * (max - min + 1))), "范围 " + min + " ~ " + max);
+  });
+
+  /* ---------- password ---------- */
+  var PW_SETS = {
+    lower:"abcdefghjkmnpqrstuvwxyz", upper:"ABCDEFGHJKMNPQRSTUVWXYZ",
+    digit:"23456789", symbol:"!@#$%^&*()-_=+[]{}<>?"
+  };
+  document.querySelectorAll("#pwOpts .pill").forEach(function(p){
+    p.addEventListener("click", function(){
+      p.setAttribute("aria-pressed", p.getAttribute("aria-pressed") === "true" ? "false" : "true");
+    });
+  });
+  $("pwLen").addEventListener("input", function(){ $("pwLenVal").textContent = this.value; });
+  function genPassword(){
+    var pool = "";
+    document.querySelectorAll("#pwOpts .pill").forEach(function(p){
+      if (p.getAttribute("aria-pressed") === "true") pool += PW_SETS[p.dataset.set];
+    });
+    if (!pool){ toast("至少选一种字符"); return; }
+    var len = parseInt($("pwLen").value, 10), out = "";
+    var buf = new Uint32Array(len);
+    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(buf);
+    else for (var i = 0; i < len; i++) buf[i] = Math.floor(Math.random()*4294967296);
+    for (var j = 0; j < len; j++) out += pool.charAt(buf[j] % pool.length);
+    $("pwResult").textContent = out;
+    var bits = Math.round(len * Math.log2(pool.length));
+    $("pwStrength").textContent = "强度约 " + bits + " bit · " + (bits < 50 ? "偏弱，建议加长" : bits < 80 ? "不错" : bits < 110 ? "很强" : "极强");
+  }
+  $("pwGen").addEventListener("click", genPassword);
+  $("pwCopy").addEventListener("click", function(){
+    var v = $("pwResult").textContent;
+    if (v && v.indexOf("点「") !== 0) copyText(v, "密码已复制");
+    else toast("先生成一个密码");
+  });
+  genPassword();
+
+  /* ---------- text tools ---------- */
+  function textStats(){
+    var t = $("textIn").value;
+    $("stChars").textContent = t.length;
+    $("stNoSpace").textContent = t.replace(/\s/g, "").length;
+    $("stHan").textContent = (t.match(/[一-鿿]/g) || []).length;
+    $("stWords").textContent = (t.match(/[A-Za-z]+(?:'[A-Za-z]+)?/g) || []).length;
+    $("stLines").textContent = t ? t.split("\n").length : 0;
+  }
+  $("textIn").addEventListener("input", textStats);
+  document.querySelectorAll("[data-text]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var t = $("textIn").value, mode = b.dataset.text, out = "";
+      try{
+        if (mode === "upper") out = t.toUpperCase();
+        else if (mode === "lower") out = t.toLowerCase();
+        else if (mode === "trim") out = t.trim();
+        else if (mode === "nospace") out = t.replace(/\s+/g, "");
+        else if (mode === "b64e") out = btoa(unescape(encodeURIComponent(t)));
+        else if (mode === "b64d") out = decodeURIComponent(escape(atob(t.trim())));
+      }catch(e){ out = "转换失败：内容格式不对（Base64 解码需要先有编码过的文本）"; }
+      $("textOut").value = out;
+    });
+  });
+  $("textCopy").addEventListener("click", function(){
+    if ($("textOut").value) copyText($("textOut").value, "结果已复制");
+    else toast("还没有结果，先点一个转换按钮");
+  });
+  textStats();
+
+  /* ---------- color ---------- */
+  function setColor(hex){
+    hex = hex.toUpperCase();
+    var r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+    $("colorPick").value = hex.toLowerCase();
+    $("colorHex").value = hex;
+    $("colorRgb").value = "rgb(" + r + ", " + g + ", " + b + ")";
+    $("colorSwatch").style.background = hex;
+    $("colorSwatchLabel").textContent = hex;
+  }
+  $("colorPick").addEventListener("input", function(){ setColor(this.value); });
+  $("colorHex").addEventListener("change", function(){
+    var v = this.value.trim();
+    if (/^#?[0-9a-fA-F]{6}$/.test(v)) setColor(v.charAt(0) === "#" ? v : "#" + v);
+    else toast("HEX 格式如 #0F766E");
+  });
+  $("colorRgb").addEventListener("change", function(){
+    var m = this.value.match(/(\d{1,3})\D+(\d{1,3})\D+(\d{1,3})/);
+    if (!m){ toast("RGB 格式如 rgb(15, 118, 110)"); return; }
+    function h(n){ return pad(Math.min(255, parseInt(n,10)).toString(16)).toUpperCase(); }
+    setColor("#" + h(m[1]) + h(m[2]) + h(m[3]));
+  });
+  $("colorRandom").addEventListener("click", function(){
+    var v = Math.floor(Math.random()*16777216).toString(16);
+    while (v.length < 6) v = "0" + v;
+    setColor("#" + v);
+  });
+  $("colorCopyHex").addEventListener("click", function(){ copyText($("colorHex").value, "HEX 已复制"); });
+  $("colorCopyRgb").addEventListener("click", function(){ copyText($("colorRgb").value, "RGB 已复制"); });
+  setColor("#0F766E");
+
+  /* ---------- QR ---------- */
+  var qrSvg = "";
+  $("qrGen").addEventListener("click", function(){
+    var text = $("qrText").value.trim();
+    if (!text){ toast("先输入网址或文字"); return; }
+    if (typeof qrcode === "undefined"){ $("qrBox").innerHTML = '<p class="hint">二维码组件没加载出来，检查网络后刷新页面再试。</p>'; return; }
+    try{
+      var qr = qrcode(0, "M");
+      qr.addData(text); qr.make();
+      qrSvg = qr.createSvgTag({cellSize:8, margin:16, scalable:true});
+      $("qrBox").innerHTML = qrSvg;
+      toast("二维码已生成");
+    }catch(e){
+      $("qrBox").innerHTML = '<p class="hint">内容太长，生成失败，删短一点再试。</p>';
+    }
+  });
+  $("qrDownload").addEventListener("click", function(){
+    if (!qrSvg){ toast("先生成二维码"); return; }
+    var blob = new Blob([qrSvg], {type:"image/svg+xml"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "qrcode.svg";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+  });
+  $("qrText").addEventListener("keydown", function(e){ if (e.key === "Enter") $("qrGen").click(); });
+
+  /* ---------- timestamp ---------- */
+  function fmtDate(d){
+    return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()) + " " +
+      pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds()) + "（星期" + WEEK[d.getDay()] + "）";
+  }
+  $("tsToDate").addEventListener("click", function(){
+    var v = parseFloat($("tsIn").value.trim());
+    if (isNaN(v)){ toast("请输入数字时间戳"); return; }
+    var ms = Math.abs(v) < 1e12 ? v * 1000 : v;
+    $("tsDateResult").innerHTML = '<span class="big" style="font-size:clamp(18px,4vw,26px)">' + fmtDate(new Date(ms)) + "</span>";
+  });
+  $("tsToStamp").addEventListener("click", function(){
+    var v = $("tsDateIn").value;
+    if (!v){ toast("先选一个日期时间"); return; }
+    var ms = new Date(v).getTime();
+    $("tsStampResult").innerHTML = '<span class="big" style="font-size:clamp(18px,4vw,26px)">' + Math.floor(ms/1000) +
+      '</span><div class="sub">毫秒：' + ms + "</div>";
+  });
+  $("tsDateIn").value = toLocalInput(new Date());
+
+  /* ---------- BMI ---------- */
+  $("bmiCalc").addEventListener("click", function(){
+    var h = parseFloat($("bmiH").value), w = parseFloat($("bmiW").value);
+    if (!h || !w || h < 50 || h > 250 || w < 10 || w > 400){ toast("身高（厘米）和体重（公斤）填得不对"); return; }
+    var bmi = w / Math.pow(h/100, 2);
+    var label = bmi < 18.5 ? "偏瘦" : bmi < 24 ? "正常" : bmi < 28 ? "超重" : "肥胖";
+    var lo = (18.5 * Math.pow(h/100,2)).toFixed(1), hi = (23.9 * Math.pow(h/100,2)).toFixed(1);
+    $("bmiResult").innerHTML = '<span class="big">' + bmi.toFixed(1) + "</span> · " + label +
+      '<div class="sub">身高 ' + h + 'cm 的正常体重范围约 ' + lo + " – " + hi + " 公斤</div>";
+  });
+
+  /* ---------- stopwatch & timer ---------- */
+  var swStart = 0, swElapsed = 0, swRunning = false, swIv = null, lapCount = 0, lastLap = 0;
+  function swFmt(ms){
+    var m = Math.floor(ms/60000), s = Math.floor(ms%60000/1000), cs = Math.floor(ms%1000/10);
+    return pad(m) + ":" + pad(s) + "." + pad(cs);
+  }
+  function swRender(){ $("swDisplay").textContent = swFmt(swElapsed + (swRunning ? Date.now() - swStart : 0)); }
+  $("swToggle").addEventListener("click", function(){
+    if (swRunning){
+      swElapsed += Date.now() - swStart; swRunning = false;
+      clearInterval(swIv); this.textContent = "继续";
+    } else {
+      swStart = Date.now(); swRunning = true;
+      swIv = setInterval(swRender, 31); this.textContent = "暂停";
+    }
+    swRender();
+  });
+  $("swLap").addEventListener("click", function(){
+    var now = swElapsed + (swRunning ? Date.now() - swStart : 0);
+    if (!now) return;
+    lapCount++;
+    var li = document.createElement("li");
+    li.innerHTML = "<span>第 " + lapCount + " 圈</span><span>+" + swFmt(now - lastLap) + "</span><span>" + swFmt(now) + "</span>";
+    $("swLaps").prepend(li);
+    lastLap = now;
+  });
+  $("swReset").addEventListener("click", function(){
+    swRunning = false; swElapsed = 0; lapCount = 0; lastLap = 0;
+    clearInterval(swIv); $("swToggle").textContent = "开始"; $("swLaps").innerHTML = ""; swRender();
+  });
+
+  var timerLeft = 300, timerRunning = false, timerIv = null, timerEnd = 0;
+  function timerRender(){
+    var m = Math.floor(timerLeft/60), s = timerLeft%60;
+    $("timerDisplay").textContent = pad(m) + ":" + pad(s);
+  }
+  function timerSetFromInputs(){
+    timerLeft = Math.max(0, (parseInt($("timerMin").value,10)||0)*60 + (parseInt($("timerSec").value,10)||0));
+    timerRender();
+  }
+  $("timerMin").addEventListener("change", timerSetFromInputs);
+  $("timerSec").addEventListener("change", timerSetFromInputs);
+  $("timerToggle").addEventListener("click", function(){
+    if (timerRunning){
+      timerRunning = false; clearInterval(timerIv); this.textContent = "继续计时";
+      timerLeft = Math.max(0, Math.round((timerEnd - Date.now())/1000)); timerRender();
+      return;
+    }
+    if (timerLeft <= 0) timerSetFromInputs();
+    if (timerLeft <= 0){ toast("先设置计时时长"); return; }
+    timerRunning = true; this.textContent = "暂停";
+    $("timerNote").textContent = "";
+    timerEnd = Date.now() + timerLeft*1000;
+    timerIv = setInterval(function(){
+      timerLeft = Math.max(0, Math.round((timerEnd - Date.now())/1000));
+      timerRender();
+      if (timerLeft <= 0){
+        clearInterval(timerIv); timerRunning = false;
+        $("timerToggle").textContent = "开始计时";
+        $("timerNote").textContent = "时间到！";
+        toast("计时结束，时间到！");
+        if (navigator.vibrate) navigator.vibrate([200,100,200]);
+      }
+    }, 250);
+  });
+  $("timerReset").addEventListener("click", function(){
+    timerRunning = false; clearInterval(timerIv);
+    $("timerToggle").textContent = "开始计时"; $("timerNote").textContent = "";
+    timerSetFromInputs();
+  });
+  timerRender();
+})();
+</script>
+</body>
+</html>
