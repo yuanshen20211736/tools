@@ -427,6 +427,13 @@
       <p class="hint" id="timerNote" style="text-align:center"></p>
     </section>
 
+    <section class="tool" id="tool-engname">
+      <h2>英文姓名生成</h2>
+      <p class="desc">随机生成英文名 + 姓，点一下复制。</p>
+      <div class="btns"><button class="btn primary" id="engGen">生成</button></div>
+      <ul class="laps" id="engList"></ul>
+    </section>
+
   </main>
 </div>
 
@@ -487,7 +494,9 @@
     ["qr","二维码","二维码 qr 扫码"],
     ["timestamp","时间戳","时间戳 unix 转换"],
     ["bmi","BMI 计算","体重 身高 健康"],
-    ["stopwatch","秒表计时","秒表 计时器 倒计时器"]
+    ["stopwatch","秒表计时","秒表 计时器 倒计时器"],
+    ["engname","英文姓名","英文 姓名 随机 name"],
+    ["engname","英文姓名","英文 姓名 随机 name"]
   ];
   var nav = $("toolNav");
   TOOLS.forEach(function(t, i){
@@ -975,6 +984,10 @@
     timerSetFromInputs();
   });
   timerRender();
+  var FN=["James","Mary","John","Patricia","Robert","Jennifer","Michael","Linda","William","Elizabeth","David","Barbara","Richard","Susan","Joseph","Jessica","Thomas","Sarah","Charles","Karen","Daniel","Nancy","Matthew","Lisa","Anthony","Betty","Mark","Margaret","Donald","Sandra","Steven","Ashley","Paul","Kimberly","Andrew","Emily","Joshua","Michelle","Kenneth","Dorothy"];
+  var LN=["Smith","Johnson","Williams","Brown","Jones","Garcia","Miller","Davis","Rodriguez","Martinez","Hernandez","Lopez","Gonzalez","Wilson","Anderson","Thomas","Taylor","Moore","Jackson","Martin","Lee","Perez","Thompson","White","Harris","Sanchez","Clark","Ramirez","Lewis","Robinson","Walker","Young","Allen","King","Wright","Scott","Torres","Nguyen","Hill","Adams"];
+  function engGen(){var ul=$("engList");ul.innerHTML="";for(var i=0;i<10;i++){var n=FN[Math.floor(Math.random()*FN.length)]+" "+LN[Math.floor(Math.random()*LN.length)];var li=document.createElement("li");li.textContent=n;li.style.cursor="pointer";li.title="点击复制";(function(x){li.addEventListener("click",function(){navigator.clipboard&&navigator.clipboard.writeText(x);});})(n);ul.appendChild(li);}}
+  $("engGen").addEventListener("click",engGen);engGen();
 })();
 </script>
 </body>
