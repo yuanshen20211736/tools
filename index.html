@@ -183,9 +183,33 @@
       <p class="desc">你的域名 <span class="mono">foster3452.dynv6.net</span> 已开通 catch-all：任意名字都能收信，全部转发到你的 163 邮箱。给每个网站用一个专属地址，垃圾邮件来自哪一目了然。</p>
       <label for="mailName">地址名字（留空则随机生成）</label>
       <input class="field mono" id="mailName" placeholder="例如 taobao、github、shop2026" autocomplete="off">
+      <div class="row">
+        <div>
+          <label for="mailStyle">随机风格</label>
+          <select class="field" id="mailStyle">
+            <option value="word">单词 + 数字</option>
+            <option value="engname">英文名 + 数字</option>
+            <option value="pinyin">拼音风</option>
+            <option value="letters">纯字母</option>
+            <option value="alnum">字母 + 数字混合</option>
+            <option value="purpose">用途前缀（shop/reg/game…）</option>
+            <option value="cool">酷一点的组合</option>
+          </select>
+        </div>
+        <div>
+          <label for="mailCount">一次生成几个</label>
+          <select class="field" id="mailCount">
+            <option value="1">1 个</option>
+            <option value="5" selected>5 个</option>
+            <option value="10">10 个</option>
+            <option value="20">20 个</option>
+            <option value="50">50 个</option>
+          </select>
+        </div>
+      </div>
       <div class="btns">
         <button class="btn primary" id="mailGen">生成地址</button>
-        <button class="btn" id="mailRandom5">一次生成 5 个随机地址</button>
+        <button class="btn" id="mailRandom5">随机生成</button>
       </div>
       <div class="mail-list" id="mailList"></div>
       <p class="hint" style="margin-top:16px">提醒：免费转发每天上限 500 封，只能收信，不能用这些地址发信。</p>
@@ -423,6 +447,40 @@
     <section class="tool" id="tool-engname">
       <h2>英文姓名生成</h2>
       <p class="desc">随机生成英文名 + 姓，点一下复制。</p>
+      <div class="row">
+        <div>
+          <label for="engGender">性别</label>
+          <select class="field" id="engGender">
+            <option value="any">不限</option>
+            <option value="male">男名</option>
+            <option value="female">女名</option>
+          </select>
+        </div>
+        <div>
+          <label for="engStyle">风格</label>
+          <select class="field" id="engStyle">
+            <option value="common">常见</option>
+            <option value="modern">现代</option>
+            <option value="classic">经典</option>
+          </select>
+        </div>
+        <div>
+          <label for="engCount">生成几个</label>
+          <select class="field" id="engCount">
+            <option value="10">10 个</option>
+            <option value="20" selected>20 个</option>
+            <option value="50">50 个</option>
+          </select>
+        </div>
+        <div>
+          <label for="engFormat">格式</label>
+          <select class="field" id="engFormat">
+            <option value="full">名 + 姓</option>
+            <option value="first">只有名</option>
+            <option value="middle">名 + 中间名 + 姓</option>
+          </select>
+        </div>
+      </div>
       <div class="btns"><button class="btn primary" id="engGen">生成</button></div>
       <ul class="laps" id="engList"></ul>
     </section>
@@ -518,11 +576,23 @@
 
   /* ---------- mail generator ---------- */
   var DOMAIN = "foster3452.dynv6.net";
+  function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+  function rndNum(d){ var n=""; for(var i=0;i<d;i++) n+=Math.floor(Math.random()*10); return n; }
   function randomName(){
-    var words = ["shop","news","game","app","web","mail","reg","vip","pro","box","hub","go","my","hi","ok"];
-    var w = words[Math.floor(Math.random()*words.length)];
-    var n = Math.floor(100 + Math.random()*900);
-    return w + n;
+    var style = ($("mailStyle")||{}).value || "word";
+    var words = ["shop","news","game","app","web","mail","reg","vip","pro","box","hub","go","my","hi","ok","star","moon","sun","sky","blue","red","gold","king","ace","max","leo","fox","cat","dog","bird","fish","tree","leaf","rain","snow","wind","fire","rock","wave","peak","lake","river","cloud","light","dream","happy","lucky","super","mega","ultra","neo","nova","echo","orbit","pixel","byte","code","data","cloud9","zero","one","prime","alpha","beta","omega","delta","sigma","tiger","dragon","panda","eagle","wolf","bear","lion","shark","hawk","falcon","viper","cobra","phoenix","storm","thunder","blaze","frost","shadow","ghost","ninja","samurai","knight","warrior","hunter","ranger","voyager","pioneer","explorer","nomad","rover","drifter","wanderer"];
+    var firsts = ["james","mary","john","patricia","robert","jennifer","michael","linda","william","elizabeth","david","barbara","richard","susan","joseph","jessica","thomas","sarah","charles","karen","daniel","nancy","matthew","lisa","anthony","betty","mark","margaret","donald","sandra","steven","ashley","paul","kimberly","andrew","emily","joshua","michelle","kevin","amanda","brian","melissa","george","deborah","edward","rebecca","ronald","laura","timothy","sharon","jason","cynthia","jeffrey","kathleen","ryan","amy","jacob","angela","gary","shirley","nicholas","anna","eric","brenda","jonathan","pamela","stephen","emma","larry","nicole","justin","helen","scott","samantha","brandon","katherine","benjamin","christine","samuel","debra","gregory","rachel","alexander","carolyn","patrick","janet","frank","maria","raymond","olivia","jack","heather","dennis","diane","jerry","julie","tyler","joyce","aaron","victoria","jose","kelly","adam","christina","nathan","lauren","henry","joan","douglas","evelyn","zachary","judith","kyle","andrea","noah","hannah","ethan","megan","jeremy","cheryl","harold","jacqueline","keith","martha","christian","madison","roger","teresa","noel","gloria","austin","sara","sean","janice","gerald","grace","carl","julia","harry","judy","jordan","theresa","bryan","rose","billy","beverly","bruce","denise","gabriel","marilyn","logan","amber","alan","danielle","juan","abigail","albert","brittany","willie","diana","philip","natalie","arthur","sophia","lawrence","alexis","dylan","lori","jordan","kayla"];
+    var pinyin = ["xiao","ming","hua","qiang","lei","yang","jie","tao","chao","peng","fei","long","feng","yun","hai","shan","lin","sen","miao","yu","chen","xi","nan","bei","dong","chun","xia","qiu","dong","mei","lan","ju","zhu","song","bai","liu","tao","li","xing","yue","ri","guang","ming","liang","jing","an","ping","he","shun","fu","gui","rong","hua","gui","xiang","rui","zhi","yong","gang","jian","jun","wei","jie","min","xin","yi","bo","hao","ran","kai","xuan","ze","yu","hang","rui","chen","yang","zi","han","yu","tong","jia","yi","nuo","chen","xi","meng","qi","le","tian","you","ning","jing","yi","ke","xin","yue","tong","shi","yu","ze","ming","xuan","zi","mo","chen","yi","fan","luo","yan","su","qing","wan","ning","an","ran","chu","xia","nan","zhi","qiu","ye","zi","jin","cheng","yu","han","lin","wan","qing","shen","xing","he","ci","nian","you","yu","le","an","zhi","xia","sheng","zhao","yang","mu","chen","jiang","nan","bei","chen","xing","chen","guang","wei","lai","meng","xiang","yuan","fang","xin","yi","ran","ke","ai","duo","duo","le","le","an","an","ping","ping","xi","xi","huan","huan"];
+    var purposes = ["shop","reg","game","app","web","mail","news","vip","pro","test","temp","free","trial","login","user","member","account","signup","order","pay","bill","info","hello","hi","contact","support","service","admin","official","team","club","group","forum","blog","store","market","deal","offer","promo","coupon","gift","bonus","reward","point","coin","token","api","dev","code","tech","data","cloud","host","server","domain","site","page","link","share","download","upload","file","doc","note","task","work","job","study","learn","read","book","music","video","photo","image","art","design","sport","health","food","travel","home","life","love","happy","lucky","good","best","top","hot","new","cool","fun"];
+    var coolA = ["dark","night","shadow","ghost","storm","thunder","blaze","frost","iron","steel","golden","silver","crystal","neon","cyber","quantum","astro","cosmic","solar","lunar","stellar","nova","echo","zero","prime","ultra","mega","hyper","turbo","rapid","swift","silent","hidden","secret","mystic","arcane","rune","void","abyss","ember","flare","spark","volt","pulse","wave","tide","peak","summit","apex","zenith","orbit","vortex","nebula","quasar","pulsar","comet","meteor","aurora","eclipse","solstice","equinox"];
+    var coolB = ["wolf","fox","hawk","eagle","tiger","dragon","phoenix","viper","cobra","shark","lion","bear","panther","jaguar","lynx","raven","falcon","osprey","condor","orca","manta","kraken","hydra","griffin","pegasus","sphinx","chimera","basilisk","wyvern","drake","serpent","scorpion","mantis","hornet","wasp","spider","beetle","moth","butterfly","firefly","dragonfly"];
+    if (style === "engname") return pick(firsts) + rndNum(2 + Math.floor(Math.random()*3));
+    if (style === "pinyin") return pick(pinyin) + pick(pinyin) + rndNum(Math.floor(Math.random()*3));
+    if (style === "letters"){ var s=""; var L="abcdefghijklmnopqrstuvwxyz"; var len=6+Math.floor(Math.random()*5); for(var i=0;i<len;i++) s+=L[Math.floor(Math.random()*26)]; return s; }
+    if (style === "alnum"){ var s2=""; var C="abcdefghijklmnopqrstuvwxyz0123456789"; var len2=8+Math.floor(Math.random()*5); for(var j=0;j<len2;j++) s2+=C[Math.floor(Math.random()*C.length)]; return s2; }
+    if (style === "purpose") return pick(purposes) + rndNum(3);
+    if (style === "cool") return pick(coolA) + pick(coolB) + rndNum(2);
+    return pick(words) + rndNum(3);
   }
   function addMailItem(addr){
     var item = document.createElement("div"); item.className = "mail-item";
@@ -539,7 +609,8 @@
     toast("地址已生成，点复制就能用");
   });
   $("mailRandom5").addEventListener("click", function(){
-    for (var i = 0; i < 5; i++) addMailItem(randomName() + "@" + DOMAIN);
+    var n = parseInt(($("mailCount")||{}).value || "5", 10);
+    for (var i = 0; i < n; i++) addMailItem(randomName() + "@" + DOMAIN);
   });
   $("mailName").addEventListener("keydown", function(e){ if (e.key === "Enter") $("mailGen").click(); });
 
@@ -975,9 +1046,14 @@
     timerSetFromInputs();
   });
   timerRender();
-  var FN=["James","Mary","John","Patricia","Robert","Jennifer","Michael","Linda","William","Elizabeth","David","Barbara","Richard","Susan","Joseph","Jessica","Thomas","Sarah","Charles","Karen","Daniel","Nancy","Matthew","Lisa","Anthony","Betty","Mark","Margaret","Donald","Sandra","Steven","Ashley","Paul","Kimberly","Andrew","Emily","Joshua","Michelle","Kenneth","Dorothy"];
-  var LN=["Smith","Johnson","Williams","Brown","Jones","Garcia","Miller","Davis","Rodriguez","Martinez","Hernandez","Lopez","Gonzalez","Wilson","Anderson","Thomas","Taylor","Moore","Jackson","Martin","Lee","Perez","Thompson","White","Harris","Sanchez","Clark","Ramirez","Lewis","Robinson","Walker","Young","Allen","King","Wright","Scott","Torres","Nguyen","Hill","Adams"];
-  function engGen(){var ul=$("engList");ul.innerHTML="";for(var i=0;i<10;i++){var n=FN[Math.floor(Math.random()*FN.length)]+" "+LN[Math.floor(Math.random()*LN.length)];var li=document.createElement("li");li.textContent=n;li.style.cursor="pointer";li.title="点击复制";(function(x){li.addEventListener("click",function(){navigator.clipboard&&navigator.clipboard.writeText(x);});})(n);ul.appendChild(li);}}
+  var MALE=["James", "John", "Robert", "Michael", "William", "David", "Richard", "Joseph", "Thomas", "Charles", "Daniel", "Matthew", "Anthony", "Mark", "Donald", "Steven", "Paul", "Andrew", "Joshua", "Kenneth", "Kevin", "Brian", "George", "Edward", "Ronald", "Timothy", "Jason", "Jeffrey", "Ryan", "Jacob", "Gary", "Nicholas", "Eric", "Jonathan", "Stephen", "Larry", "Justin", "Scott", "Brandon", "Benjamin", "Samuel", "Gregory", "Alexander", "Patrick", "Frank", "Raymond", "Jack", "Dennis", "Jerry", "Tyler", "Aaron", "Jose", "Adam", "Nathan", "Henry", "Douglas", "Zachary", "Kyle", "Noah", "Ethan", "Jeremy", "Harold", "Keith", "Christian", "Roger", "Austin", "Sean", "Gerald", "Carl", "Harry", "Jordan", "Bryan", "Billy", "Bruce", "Gabriel", "Logan", "Alan", "Juan", "Albert", "Willie", "Philip", "Arthur", "Lawrence", "Dylan", "Jesse", "Liam", "Oliver", "Elijah", "Mateo", "Theodore", "Levi", "Lucas", "Owen", "Asher", "Leo", "Ezra", "Wyatt", "Luke", "Julian", "Hudson", "Grayson", "Maverick", "Elias", "Caleb", "Isaac", "Jayden", "Luca", "Adrian", "Connor", "Josiah", "Brayden", "Colton", "Dominic", "Jaxon", "Greyson", "Evan", "Santiago", "Jonah", "Xavier", "Miguel", "Angel", "Roman", "Jameson", "Everett", "Axel", "Kingston", "Carter", "Leonardo", "Ashton", "Waylon", "Easton", "Cooper", "Parker"];
+  var FEMALE=["Mary", "Patricia", "Jennifer", "Linda", "Elizabeth", "Barbara", "Susan", "Jessica", "Sarah", "Karen", "Nancy", "Lisa", "Betty", "Margaret", "Sandra", "Ashley", "Kimberly", "Emily", "Michelle", "Dorothy", "Amanda", "Melissa", "Deborah", "Rebecca", "Laura", "Sharon", "Cynthia", "Kathleen", "Amy", "Angela", "Shirley", "Anna", "Brenda", "Pamela", "Emma", "Nicole", "Helen", "Samantha", "Katherine", "Christine", "Debra", "Rachel", "Carolyn", "Janet", "Maria", "Olivia", "Heather", "Diane", "Julie", "Joyce", "Victoria", "Kelly", "Christina", "Lauren", "Joan", "Evelyn", "Judith", "Andrea", "Hannah", "Megan", "Cheryl", "Jacqueline", "Martha", "Madison", "Teresa", "Gloria", "Sara", "Janice", "Grace", "Julia", "Judy", "Theresa", "Rose", "Beverly", "Denise", "Marilyn", "Amber", "Danielle", "Abigail", "Brittany", "Diana", "Natalie", "Sophia", "Alexis", "Lori", "Kayla", "Charlotte", "Amelia", "Isabella", "Ava", "Mia", "Harper", "Luna", "Camila", "Gianna", "Eleanor", "Ella", "Sofia", "Avery", "Scarlett", "Aria", "Penelope", "Chloe", "Layla", "Mila", "Nora", "Hazel", "Violet", "Aurora", "Nova", "Ellie", "Valentina", "Isla", "Eliana", "Quinn", "Nevaeh", "Ivy", "Willow", "Naomi", "Elena", "Emilia", "Stella", "Aaliyah", "Kinsley", "Allison", "Maya", "Madelyn", "Adeline", "Alexa", "Ariana", "Gabriella", "Alice", "Sadie", "Hailey", "Eva", "Emersyn", "Autumn", "Piper", "Ruby", "Serenity", "Everly", "Cora", "Kaylee", "Lydia", "Aubrey", "Arianna", "Peyton", "Melanie", "Isabelle", "Valeria", "Clara", "Vivian", "Reagan", "Mackenzie", "Brianna", "Faith", "Kylie", "Alexandra", "Leah", "Audrey", "Jasmine", "Alyssa", "Norabelle"];
+  var MODERN_M=["Liam", "Noah", "Oliver", "Elijah", "Mateo", "Theodore", "Levi", "Lucas", "Asher", "Ezra", "Wyatt", "Luke", "Hudson", "Grayson", "Maverick", "Elias", "Caleb", "Jayden", "Luca", "Adrian", "Connor", "Josiah", "Brayden", "Colton", "Dominic", "Jaxon", "Greyson", "Evan", "Santiago", "Jonah", "Xavier", "Miguel", "Angel", "Roman", "Jameson", "Everett", "Axel", "Kingston", "Carter", "Leonardo", "Ashton", "Waylon", "Easton", "Cooper", "Bentley", "Weston", "Rowan", "Atlas", "Archer", "Beau", "Callum", "Declan", "Emmett", "Finn", "Griffin", "Holden", "Jasper", "Kai", "Landon", "Miles", "Nolan", "Owen", "Parker", "Quinn", "Reid", "Sawyer", "Tate", "Walker", "Zane", "Beckett", "Crew", "Dashiell", "Enzo", "Ford", "Gunner", "Hayes"];
+  var MODERN_F=["Olivia", "Emma", "Charlotte", "Amelia", "Sophia", "Isabella", "Ava", "Mia", "Evelyn", "Harper", "Luna", "Camila", "Gianna", "Eleanor", "Ella", "Sofia", "Avery", "Scarlett", "Aria", "Penelope", "Chloe", "Layla", "Mila", "Nora", "Hazel", "Violet", "Aurora", "Nova", "Ellie", "Valentina", "Isla", "Eliana", "Quinn", "Nevaeh", "Ivy", "Willow", "Naomi", "Elena", "Emilia", "Stella", "Aaliyah", "Kinsley", "Maya", "Madelyn", "Adeline", "Alexa", "Ariana", "Gabriella", "Alice", "Sadie", "Hailey", "Eva", "Emersyn", "Autumn", "Piper", "Ruby", "Serenity", "Everly", "Cora", "Kaylee", "Lydia", "Aubrey", "Arianna", "Peyton", "Melanie", "Isabelle", "Julia", "Valeria", "Clara", "Vivian", "Reagan", "Mackenzie", "Brianna", "Faith", "Rose", "Kylie", "Alexandra", "Leah", "Audrey", "Jasmine", "Alyssa", "Brielle", "Delilah", "Elise", "Freya", "Giselle", "Hadley", "Indigo", "Juniper", "Kira", "Lennon", "Maren", "Nadia", "Opal", "Paloma", "Raina", "Sienna", "Tatum", "Veda", "Wren", "Yara", "Zara"];
+  var CLASSIC_M=["James", "John", "Robert", "Michael", "William", "David", "Richard", "Joseph", "Thomas", "Charles", "Daniel", "Matthew", "Anthony", "Mark", "Donald", "Steven", "Paul", "Andrew", "Joshua", "Kenneth", "George", "Edward", "Ronald", "Timothy", "Jason", "Jeffrey", "Ryan", "Jacob", "Gary", "Nicholas", "Eric", "Jonathan", "Stephen", "Larry", "Justin", "Scott", "Brandon", "Benjamin", "Samuel", "Gregory", "Alexander", "Patrick", "Frank", "Raymond", "Jack", "Dennis", "Jerry", "Tyler", "Aaron", "Adam", "Nathan", "Henry", "Douglas", "Zachary", "Kyle", "Noah", "Ethan", "Jeremy", "Harold", "Keith", "Christian", "Roger", "Austin", "Sean", "Gerald", "Carl", "Harry", "Jordan", "Bryan", "Billy", "Bruce", "Gabriel", "Logan", "Alan", "Albert", "Willie", "Philip", "Arthur", "Lawrence", "Dylan", "Jesse"];
+  var CLASSIC_F=["Mary", "Patricia", "Jennifer", "Linda", "Elizabeth", "Barbara", "Susan", "Jessica", "Sarah", "Karen", "Nancy", "Lisa", "Betty", "Margaret", "Sandra", "Ashley", "Kimberly", "Emily", "Michelle", "Dorothy", "Amanda", "Melissa", "Deborah", "Rebecca", "Laura", "Sharon", "Cynthia", "Kathleen", "Amy", "Angela", "Shirley", "Anna", "Brenda", "Pamela", "Emma", "Nicole", "Helen", "Samantha", "Katherine", "Christine", "Debra", "Rachel", "Carolyn", "Janet", "Maria", "Olivia", "Heather", "Diane", "Julie", "Joyce", "Victoria", "Kelly", "Christina", "Lauren", "Joan", "Evelyn", "Judith", "Andrea", "Hannah", "Megan", "Cheryl", "Jacqueline", "Martha", "Madison", "Teresa", "Gloria", "Sara", "Janice", "Grace", "Julia", "Judy", "Theresa", "Rose", "Beverly", "Denise", "Marilyn", "Amber", "Danielle", "Abigail", "Brittany", "Diana", "Natalie", "Sophia", "Alexis", "Lori", "Kayla"];
+  var LN=["Smith", "Johnson", "Williams", "Brown", "Jones", "Garcia", "Miller", "Davis", "Rodriguez", "Martinez", "Hernandez", "Lopez", "Gonzalez", "Wilson", "Anderson", "Thomas", "Taylor", "Moore", "Jackson", "Martin", "Lee", "Perez", "Thompson", "White", "Harris", "Sanchez", "Clark", "Ramirez", "Lewis", "Robinson", "Walker", "Young", "Allen", "King", "Wright", "Scott", "Torres", "Nguyen", "Hill", "Adams", "Nelson", "Baker", "Hall", "Rivera", "Campbell", "Mitchell", "Carter", "Roberts", "Gomez", "Phillips", "Evans", "Turner", "Diaz", "Parker", "Cruz", "Edwards", "Collins", "Reyes", "Stewart", "Morris", "Morales", "Murphy", "Cook", "Rogers", "Gutierrez", "Ortiz", "Morgan", "Cooper", "Peterson", "Bailey", "Reed", "Kelly", "Howard", "Ramos", "Kim", "Cox", "Ward", "Richardson", "Watson", "Brooks", "Chavez", "Wood", "James", "Bennett", "Gray", "Mendoza", "Ruiz", "Hughes", "Price", "Alvarez", "Castillo", "Sanders", "Patel", "Myers", "Long", "Ross", "Foster", "Jimenez", "Powell", "Jenkins", "Perry", "Russell", "Sullivan", "Bell", "Coleman", "Butler", "Henderson", "Barnes", "Gonzales", "Fisher", "Vasquez", "Simmons", "Romero", "Jordan", "Patterson", "Alexander", "Hamilton", "Graham", "Reynolds", "Griffin", "Wallace", "Moreno", "West", "Cole", "Hayes", "Bryant", "Herrera", "Gibson", "Ellis", "Tran", "Medina", "Aguilar", "Stevens", "Murray", "Ford", "Marshall", "Owens", "Mcdonald", "Harrison", "Kennedy", "Wells", "Woods", "Olson", "Webb", "Washington", "Tucker", "Freeman", "Burns", "Henry", "Snyder", "Crawford", "Vega", "Mason", "Warren", "Dixon", "Gordon", "Shaw", "Holmes", "Rice", "Robertson", "Hunt", "Black", "Daniels", "Palmer", "Mills", "Nichols", "Grant", "Knight", "Ferguson", "Rose", "Stone", "Hawkins", "Dunn", "Perkins", "Hudson", "Spencer", "Gardner", "Stephens", "Payne", "Pierce", "Berry", "Matthews", "Arnold", "Wagner", "Willis", "Ray", "Watkins", "Carroll", "Duncan", "Hart", "Cunningham", "Bradley", "Lane", "Andrews", "Harper", "Fox", "Riley", "Armstrong", "Carpenter", "Weaver", "Greene", "Blackburn", "Alvarado", "Bryan"];
+  function engGen(){var ul=$("engList");ul.innerHTML="";var g=($("engGender")||{}).value||"any";var st=($("engStyle")||{}).value||"common";var cnt=parseInt(($("engCount")||{}).value||"20",10);var fmt=($("engFormat")||{}).value||"full";var poolM=st==="modern"?MODERN_M:st==="classic"?CLASSIC_M:MALE;var poolF=st==="modern"?MODERN_F:st==="classic"?CLASSIC_F:FEMALE;function pk(a){return a[Math.floor(Math.random()*a.length)];}for(var i=0;i<cnt;i++){var first=g==="male"?pk(poolM):g==="female"?pk(poolF):pk(Math.random()<0.5?poolM:poolF);var n=first;if(fmt==="full")n=first+" "+pk(LN);else if(fmt==="middle")n=first+" "+pk(g==="female"?poolF:poolM)+" "+pk(LN);var li=document.createElement("li");li.textContent=n;li.style.cursor="pointer";li.title="点击复制";(function(x){li.addEventListener("click",function(){copyText(x,"姓名已复制");});})(n);ul.appendChild(li);}}
   $("engGen").addEventListener("click",engGen);engGen();
 })();
 </script>
