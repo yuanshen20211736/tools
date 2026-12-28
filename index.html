@@ -196,16 +196,6 @@
             <option value="cool">酷一点的组合</option>
           </select>
         </div>
-        <div>
-          <label for="mailCount">一次生成几个</label>
-          <select class="field" id="mailCount">
-            <option value="1">1 个</option>
-            <option value="5" selected>5 个</option>
-            <option value="10">10 个</option>
-            <option value="20">20 个</option>
-            <option value="50">50 个</option>
-          </select>
-        </div>
       </div>
       <div class="btns">
         <button class="btn primary" id="mailGen">生成地址</button>
@@ -465,14 +455,6 @@
           </select>
         </div>
         <div>
-          <label for="engCount">生成几个</label>
-          <select class="field" id="engCount">
-            <option value="10">10 个</option>
-            <option value="20" selected>20 个</option>
-            <option value="50">50 个</option>
-          </select>
-        </div>
-        <div>
           <label for="engFormat">格式</label>
           <select class="field" id="engFormat">
             <option value="full">名 + 姓</option>
@@ -602,16 +584,28 @@
     item.appendChild(code); item.appendChild(btn);
     $("mailList").prepend(item);
   }
+  function seenSet(key){ try{ return new Set(JSON.parse(localStorage.getItem(key)||"[]")); }catch(e){ return new Set(); } }
+  function markSeen(key,set){ try{ localStorage.setItem(key, JSON.stringify(Array.from(set).slice(-5000))); }catch(e){} }
+  function uniqueMail(){
+    var seen = seenSet("seenMails"), name, tries=0;
+    do { name = randomName(); tries++; } while (seen.has(name) && tries < 200);
+    seen.add(name); markSeen("seenMails", seen);
+    return name + "@" + DOMAIN;
+  }
   $("mailGen").addEventListener("click", function(){
     var name = $("mailName").value.trim().toLowerCase().replace(/[^a-z0-9._-]/g, "");
-    if (!name) name = randomName();
-    addMailItem(name + "@" + DOMAIN);
+    if (name){
+      var seen = seenSet("seenMails");
+      if (seen.has(name)){ toast("这个名字以前生成过，换一个"); return; }
+      seen.add(name); markSeen("seenMails", seen);
+      addMailItem(name + "@" + DOMAIN);
+    } else {
+      addMailItem(uniqueMail());
+    }
     toast("地址已生成，点复制就能用");
   });
-  $("mailRandom5").addEventListener("click", function(){
-    var n = parseInt(($("mailCount")||{}).value || "5", 10);
-    for (var i = 0; i < n; i++) addMailItem(randomName() + "@" + DOMAIN);
-  });
+  $("mailRandom5").textContent = "随机生成一个";
+  $("mailRandom5").addEventListener("click", function(){ addMailItem(uniqueMail()); });
   $("mailName").addEventListener("keydown", function(e){ if (e.key === "Enter") $("mailGen").click(); });
 
   /* ---------- calculator ---------- */
@@ -1053,7 +1047,8 @@
   var CLASSIC_M=["James", "John", "Robert", "Michael", "William", "David", "Richard", "Joseph", "Thomas", "Charles", "Daniel", "Matthew", "Anthony", "Mark", "Donald", "Steven", "Paul", "Andrew", "Joshua", "Kenneth", "George", "Edward", "Ronald", "Timothy", "Jason", "Jeffrey", "Ryan", "Jacob", "Gary", "Nicholas", "Eric", "Jonathan", "Stephen", "Larry", "Justin", "Scott", "Brandon", "Benjamin", "Samuel", "Gregory", "Alexander", "Patrick", "Frank", "Raymond", "Jack", "Dennis", "Jerry", "Tyler", "Aaron", "Adam", "Nathan", "Henry", "Douglas", "Zachary", "Kyle", "Noah", "Ethan", "Jeremy", "Harold", "Keith", "Christian", "Roger", "Austin", "Sean", "Gerald", "Carl", "Harry", "Jordan", "Bryan", "Billy", "Bruce", "Gabriel", "Logan", "Alan", "Albert", "Willie", "Philip", "Arthur", "Lawrence", "Dylan", "Jesse"];
   var CLASSIC_F=["Mary", "Patricia", "Jennifer", "Linda", "Elizabeth", "Barbara", "Susan", "Jessica", "Sarah", "Karen", "Nancy", "Lisa", "Betty", "Margaret", "Sandra", "Ashley", "Kimberly", "Emily", "Michelle", "Dorothy", "Amanda", "Melissa", "Deborah", "Rebecca", "Laura", "Sharon", "Cynthia", "Kathleen", "Amy", "Angela", "Shirley", "Anna", "Brenda", "Pamela", "Emma", "Nicole", "Helen", "Samantha", "Katherine", "Christine", "Debra", "Rachel", "Carolyn", "Janet", "Maria", "Olivia", "Heather", "Diane", "Julie", "Joyce", "Victoria", "Kelly", "Christina", "Lauren", "Joan", "Evelyn", "Judith", "Andrea", "Hannah", "Megan", "Cheryl", "Jacqueline", "Martha", "Madison", "Teresa", "Gloria", "Sara", "Janice", "Grace", "Julia", "Judy", "Theresa", "Rose", "Beverly", "Denise", "Marilyn", "Amber", "Danielle", "Abigail", "Brittany", "Diana", "Natalie", "Sophia", "Alexis", "Lori", "Kayla"];
   var LN=["Smith", "Johnson", "Williams", "Brown", "Jones", "Garcia", "Miller", "Davis", "Rodriguez", "Martinez", "Hernandez", "Lopez", "Gonzalez", "Wilson", "Anderson", "Thomas", "Taylor", "Moore", "Jackson", "Martin", "Lee", "Perez", "Thompson", "White", "Harris", "Sanchez", "Clark", "Ramirez", "Lewis", "Robinson", "Walker", "Young", "Allen", "King", "Wright", "Scott", "Torres", "Nguyen", "Hill", "Adams", "Nelson", "Baker", "Hall", "Rivera", "Campbell", "Mitchell", "Carter", "Roberts", "Gomez", "Phillips", "Evans", "Turner", "Diaz", "Parker", "Cruz", "Edwards", "Collins", "Reyes", "Stewart", "Morris", "Morales", "Murphy", "Cook", "Rogers", "Gutierrez", "Ortiz", "Morgan", "Cooper", "Peterson", "Bailey", "Reed", "Kelly", "Howard", "Ramos", "Kim", "Cox", "Ward", "Richardson", "Watson", "Brooks", "Chavez", "Wood", "James", "Bennett", "Gray", "Mendoza", "Ruiz", "Hughes", "Price", "Alvarez", "Castillo", "Sanders", "Patel", "Myers", "Long", "Ross", "Foster", "Jimenez", "Powell", "Jenkins", "Perry", "Russell", "Sullivan", "Bell", "Coleman", "Butler", "Henderson", "Barnes", "Gonzales", "Fisher", "Vasquez", "Simmons", "Romero", "Jordan", "Patterson", "Alexander", "Hamilton", "Graham", "Reynolds", "Griffin", "Wallace", "Moreno", "West", "Cole", "Hayes", "Bryant", "Herrera", "Gibson", "Ellis", "Tran", "Medina", "Aguilar", "Stevens", "Murray", "Ford", "Marshall", "Owens", "Mcdonald", "Harrison", "Kennedy", "Wells", "Woods", "Olson", "Webb", "Washington", "Tucker", "Freeman", "Burns", "Henry", "Snyder", "Crawford", "Vega", "Mason", "Warren", "Dixon", "Gordon", "Shaw", "Holmes", "Rice", "Robertson", "Hunt", "Black", "Daniels", "Palmer", "Mills", "Nichols", "Grant", "Knight", "Ferguson", "Rose", "Stone", "Hawkins", "Dunn", "Perkins", "Hudson", "Spencer", "Gardner", "Stephens", "Payne", "Pierce", "Berry", "Matthews", "Arnold", "Wagner", "Willis", "Ray", "Watkins", "Carroll", "Duncan", "Hart", "Cunningham", "Bradley", "Lane", "Andrews", "Harper", "Fox", "Riley", "Armstrong", "Carpenter", "Weaver", "Greene", "Blackburn", "Alvarado", "Bryan"];
-  function engGen(){var ul=$("engList");ul.innerHTML="";var g=($("engGender")||{}).value||"any";var st=($("engStyle")||{}).value||"common";var cnt=parseInt(($("engCount")||{}).value||"20",10);var fmt=($("engFormat")||{}).value||"full";var poolM=st==="modern"?MODERN_M:st==="classic"?CLASSIC_M:MALE;var poolF=st==="modern"?MODERN_F:st==="classic"?CLASSIC_F:FEMALE;function pk(a){return a[Math.floor(Math.random()*a.length)];}for(var i=0;i<cnt;i++){var first=g==="male"?pk(poolM):g==="female"?pk(poolF):pk(Math.random()<0.5?poolM:poolF);var n=first;if(fmt==="full")n=first+" "+pk(LN);else if(fmt==="middle")n=first+" "+pk(g==="female"?poolF:poolM)+" "+pk(LN);var li=document.createElement("li");li.textContent=n;li.style.cursor="pointer";li.title="点击复制";(function(x){li.addEventListener("click",function(){copyText(x,"姓名已复制");});})(n);ul.appendChild(li);}}
+  function engGen(){var ul=$("engList");ul.innerHTML="";var g=($("engGender")||{}).value||"any";var st=($("engStyle")||{}).value||"common";var cnt=1;var fmt=($("engFormat")||{}).value||"full";var poolM=st==="modern"?MODERN_M:st==="classic"?CLASSIC_M:MALE;var poolF=st==="modern"?MODERN_F:st==="classic"?CLASSIC_F:FEMALE;function pk(a){return a[Math.floor(Math.random()*a.length)];}var seen;try{seen=new Set(JSON.parse(localStorage.getItem("seenNames")||"[]"));}catch(e){seen=new Set();}
+for(var i=0;i<cnt;i++){var n,tries=0;do{var first=g==="male"?pk(poolM):g==="female"?pk(poolF):pk(Math.random()<0.5?poolM:poolF);n=first;if(fmt==="full")n=first+" "+pk(LN);else if(fmt==="middle")n=first+" "+pk(g==="female"?poolF:poolM)+" "+pk(LN);tries++;}while(seen.has(n)&&tries<200);seen.add(n);try{localStorage.setItem("seenNames",JSON.stringify(Array.from(seen).slice(-5000)));}catch(e){}var li=document.createElement("li");li.textContent=n;li.style.cursor="pointer";li.title="点击复制";(function(x){li.addEventListener("click",function(){copyText(x,"姓名已复制");});})(n);ul.appendChild(li);}}
   $("engGen").addEventListener("click",engGen);engGen();
 })();
 </script>
