@@ -1,14 +1,17 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>写歌工具</title><style>body{font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;margin:0;background:#faf7f2;color:#222}main{max-width:880px;margin:0 auto;padding:24px 16px 48px}h1{font-size:26px;margin:8px 0 4px}.sub{color:#666;margin:0 0 18px}.card{background:#fff;border:1px solid #e5ddd2;border-radius:14px;padding:16px;margin:14px 0}label{display:block;font-size:13px;color:#555;margin:10px 0 4px}input,select,textarea{width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid #ccc;border-radius:8px;font-size:15px;background:#fff}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:640px){.row{grid-template-columns:1fr}}button{border:0;border-radius:9px;padding:10px 16px;font-size:15px;cursor:pointer;background:#222;color:#fff;margin:6px 6px 0 0}button.ghost{background:#eee;color:#222}button.small{padding:4px 10px;font-size:13px;background:#eee;color:#222;margin:0 0 0 8px}.hint{color:#777;font-size:13px}#status{white-space:pre-wrap;background:#fff8ec;border:1px solid #f0dfbd;border-radius:10px;padding:10px 12px;margin:12px 0;font-size:14px}.group{margin:14px 0}.group h3{font-size:15px;margin:0 0 8px}.model{display:inline-flex;align-items:center;gap:6px;border:1px solid #ddd;border-radius:999px;padding:6px 10px;margin:4px 6px 4px 0;font-size:14px;color:#222}.model input{width:auto}.model.nontext{opacity:.6}.badge{font-size:12px;color:#8a6d1f;background:#fff3d6;border-radius:999px;padding:1px 7px}.line{padding:8px 10px;border-bottom:1px dashed #e8e0d2}.line .m{color:#999;font-size:12px;margin-right:8px}a{color:#555}</style></head><body><main>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>写歌工具</title><style>body{font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;margin:0;background:#faf7f2;color:#222}main{max-width:880px;margin:0 auto;padding:24px 16px 48px}h1{font-size:26px;margin:8px 0 4px}.sub{color:#666;margin:0 0 18px}.card{background:#fff;border:1px solid #e5ddd2;border-radius:14px;padding:16px;margin:14px 0}label{display:block;font-size:13px;color:#555;margin:10px 0 4px}input,select,textarea{width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid #ccc;border-radius:8px;font-size:15px;background:#fff}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:640px){.row{grid-template-columns:1fr}}button{border:0;border-radius:9px;padding:10px 16px;font-size:15px;cursor:pointer;background:#222;color:#fff;margin:6px 6px 0 0}button.ghost{background:#eee;color:#222}button.small{padding:4px 10px;font-size:13px;background:#eee;color:#222;margin:0 0 0 8px}.hint{color:#777;font-size:13px;line-height:1.6}#status{white-space:pre-wrap;background:#fff8ec;border:1px solid #f0dfbd;border-radius:10px;padding:10px 12px;margin:12px 0;font-size:14px;line-height:1.6}.group{margin:14px 0}.group h3{font-size:15px;margin:0 0 8px}.model{display:inline-flex;align-items:center;gap:6px;border:1px solid #ddd;border-radius:999px;padding:6px 10px;margin:4px 6px 4px 0;font-size:14px;color:#222}.model input{width:auto}.model.nontext{opacity:.6}.badge{font-size:12px;color:#8a6d1f;background:#fff3d6;border-radius:999px;padding:1px 7px}.sect{font-weight:700;margin:16px 0 4px;color:#8a6d1f}.line{padding:8px 10px;border-bottom:1px dashed #e8e0d2;line-height:1.6}.line .m{display:block;color:#999;font-size:12px}.line .note{display:block;color:#aaa;font-size:12px}a{color:#555}</style></head><body><main>
 <p><a href="/">← 返回小工具站</a></p>
-<h1>🎵 写歌工具</h1><p class="sub">九州 OpenAI 兼容接口。地址与令牌只保存在本浏览器 localStorage，不会上传到本站或写入源码。勾选多个模型后，每个模型轮流写一句。</p>
+<h1>🎵 写歌工具</h1><p class="sub">九州 OpenAI 兼容接口。地址与令牌只保存在本浏览器 localStorage，不会上传到本站或写入源码。多模型分工写歌：通用模型写主歌画面、推理模型写情绪转折、文风偏古/诗的模型写副歌金句，另留一个模型做押韵/润色检查。</p>
 <div class="card"><label>接口地址（OpenAI 兼容）</label><input id="base" placeholder="https://api.jiuzho.us.ci/v1"><label>令牌（只存在本浏览器）</label><input id="token" type="password" placeholder="sk-…" autocomplete="off">
 <button id="save">保存设置与令牌</button><button id="clearToken" class="ghost">清除令牌</button><button id="loadModels">拉取模型</button>
-<p class="hint">预设分组：拉取后按预设名单 + 类型规则自动归组。「写歌/写作组」只含已验证能正常对话/编辑的模型并默认勾选；未验证文本、画图、语音、嵌入、决策等组默认不勾选（可手动勾选）。某句空返回/报错/超时（60 秒）会自动换下一个勾选模型重试本句，最多轮一遍；连续 2 次空返回的模型会自动取消勾选并跳过。</p><div id="models"></div></div>
+<p class="hint">预设分组：拉取后按预设名单 + 类型规则自动归组。「写歌/写作组」只含已验证能正常对话/编辑的模型并默认勾选；未验证文本、画图、语音、嵌入、决策等组默认不勾选（可手动勾选）。某句空返回/报错/超时（60 秒）会自动换下一个模型重试本句；连续 2 次空返回的模型会自动取消勾选并跳过。</p><div id="models"></div></div>
+<div class="card"><h2 style="margin-top:0">模型分工（按已验证名单自动分工，可手动改）</h2>
+<p class="hint">主歌由 A/B/C 三个通用模型接龙写画面，最后一句主歌由推理模型写情绪转折；副歌每一句由 D/E/F 三个偏古/诗模型各自生成候选，再由押韵/润色模型择优并可微改；尾声由所有参与分工的模型各写一句候选，挑与全曲最统一的一句。写满后润色模型再做一次全曲押韵/润色检查（只微调，不改画面与金句）。分工保存在本浏览器。</p>
+<div id="roles"></div><button id="autoRoles" class="ghost">按已验证名单重新自动分工</button></div>
 <div class="card"><div class="row"><div><label>主题</label><input id="theme" placeholder="例如：雨夜的车站"></div><div><label>风格</label><input id="style" placeholder="例如：民谣 / 流行 / 说唱"></div></div>
 <div class="row"><div><label>情绪</label><input id="mood" placeholder="例如：温暖治愈、伤感、热血"></div><div><label>押韵要求</label><input id="rhyme" placeholder="例如：句尾押 ang 韵 / 双句押韵 / 不强求"></div></div>
-<div class="row"><div><label>总句数</label><select id="total"><option>8</option><option selected>12</option><option>16</option><option>20</option><option>24</option></select></div><div><label>额外要求（可选）</label><input id="extra" placeholder="例如：带副歌、不要英文"></div></div>
+<div class="row"><div><label>总句数</label><select id="total"><option>8</option><option selected>12</option><option>16</option><option>20</option><option>24</option></select></div><div><label>额外要求（可选）</label><input id="extra" placeholder="例如：不要英文、带地名"></div></div>
 <button id="start">开始写歌</button><button id="cont" class="ghost">续写</button><button id="stop" class="ghost">停止</button><button id="copyBtn" class="ghost">复制歌词</button><button id="clearBtn" class="ghost">清空歌词</button><button id="exportBtn" class="ghost">导出 txt</button>
-<div id="status">就绪。先拉取模型并勾选，再开始。</div><p class="hint">「开始写歌」从头写满总句数；「续写」在已有歌词后继续写到总句数（想多写先把总句数调大）。</p></div>
+<div id="status">就绪。先拉取模型，确认分工，再开始。</div><p class="hint">结构按总句数自动划分：如 12 句 = 主歌 7 句（含情绪转折）+ 副歌 4 句 + 尾声 1 句。「开始写歌」从头写满；「续写」按当前位置所属段落继续写到总句数（想多写先把总句数调大）。每句下方显示分工与实际模型，副歌/尾声还显示候选与择优结果。</p></div>
 <div class="card"><h2 style="margin-top:0">歌词</h2><div id="lyrics"></div></div>
 </main><script>
 var $=function(id){return document.getElementById(id)};
@@ -26,15 +29,53 @@ function classify(id){
   if(/(decision|moderation|guard|classifier|safety|ocr)/.test(s))return{group:'决策/其他组',type:'决策/其他·非文本',text:false,verified:false};
   return{group:'其他文本模型（未验证）',type:'文本·未验证',text:true,verified:false};
 }
+var ROLE_DEFS=[['verseA','主歌 A · 通用模型（画面接龙）'],['verseB','主歌 B · 通用模型（画面接龙）'],['verseC','主歌 C · 通用模型（画面接龙）'],['turn','情绪转折 · 推理模型'],['chorusD','副歌 D · 文风偏古/诗（金句候选）'],['chorusE','副歌 E · 文风偏古/诗（金句候选）'],['chorusF','副歌 F · 文风偏古/诗（金句候选）'],['polish','押韵/润色检查 · 择优与微改']];
+var ROLE_PREF={turn:[/auto\/reasoning/,/reasoning/,/deepseek-v4\.1-flash-1017-adaption/,/gpt-.*sol/,/qwen3\.5-397b/,/glm-5\.2/],polish:[/gpt-.*sol/,/qwen3\.5-397b/,/glm-5\.2/,/deepseek/,/glm-5\.3/],chorusD:[/qwen/,/glm/,/sensenova/,/gemma/,/deepseek/],chorusE:[/glm/,/qwen/,/sensenova/,/gemma/,/deepseek/],chorusF:[/sensenova/,/qwen/,/glm/,/gemma/,/deepseek/],verseA:[/auto\/chat/,/flash/,/sensenova/,/gemma/,/glm/,/qwen/],verseB:[/flash/,/gemma/,/sensenova/,/glm/,/qwen/],verseC:[/sensenova/,/flash/,/gemma/,/qwen/,/glm/]};
 var lines=[];try{lines=JSON.parse(localStorage.getItem('song_lines')||'[]')}catch(e){lines=[]}
 var checked=[];try{checked=JSON.parse(localStorage.getItem('song_checked')||'[]')}catch(e){checked=[]}
+var roles={};try{roles=JSON.parse(localStorage.getItem('song_roles')||'{}')}catch(e){roles={}}
+var rolesManual=localStorage.getItem('song_roles_manual')==='1';
 var custom=localStorage.getItem('song_custom')==='1';
-var allModels=[],emptyStreak={},running=false,aborter=null;
+var allModels=[],emptyStreak={},running=false,aborter=null,skipped=[];
 if(!custom)checked=checked.filter(function(id){return classify(id).verified});
-function saveAll(){localStorage.setItem('song_base',$('base').value.trim());localStorage.setItem('song_token',$('token').value.trim());localStorage.setItem('song_theme',$('theme').value);localStorage.setItem('song_style',$('style').value);localStorage.setItem('song_mood',$('mood').value);localStorage.setItem('song_rhyme',$('rhyme').value);localStorage.setItem('song_extra',$('extra').value);localStorage.setItem('song_total',$('total').value);localStorage.setItem('song_checked',JSON.stringify(checked));localStorage.setItem('song_lines',JSON.stringify(lines));localStorage.setItem('song_custom',custom?'1':'0')}
+function uniq(a){var o=[];a.forEach(function(x){if(x&&o.indexOf(x)<0)o.push(x)});return o}
+function saveAll(){localStorage.setItem('song_base',$('base').value.trim());localStorage.setItem('song_token',$('token').value.trim());localStorage.setItem('song_theme',$('theme').value);localStorage.setItem('song_style',$('style').value);localStorage.setItem('song_mood',$('mood').value);localStorage.setItem('song_rhyme',$('rhyme').value);localStorage.setItem('song_extra',$('extra').value);localStorage.setItem('song_total',$('total').value);localStorage.setItem('song_checked',JSON.stringify(checked));localStorage.setItem('song_lines',JSON.stringify(lines));localStorage.setItem('song_custom',custom?'1':'0');localStorage.setItem('song_roles',JSON.stringify(roles));localStorage.setItem('song_roles_manual',rolesManual?'1':'0')}
 function status(t){$('status').textContent=t}
 function baseUrl(){return($('base').value.trim()||'https://api.jiuzho.us.ci/v1').replace(/\/+$/,'')}
-function render(){var box=$('lyrics');box.innerHTML='';if(!lines.length){box.textContent='（暂无歌词）';return}lines.forEach(function(l,i){var d=document.createElement('div');d.className='line';var m=document.createElement('span');m.className='m';m.textContent=(i+1)+'. '+l.model;d.appendChild(m);d.appendChild(document.createTextNode(l.text));box.appendChild(d)})}
+function rolePool(){if(checked.length)return checked.slice();var v=VERIFIED.filter(function(id){return allModels.indexOf(id)>=0});return v.length?v:checked.slice()}
+function pickRole(key,pool,used){var pats=ROLE_PREF[key]||[];for(var i=0;i<pats.length;i++){for(var j=0;j<pool.length;j++){if(used.indexOf(pool[j])<0&&pats[i].test(pool[j].toLowerCase()))return pool[j]}}for(var k=0;k<pool.length;k++){if(used.indexOf(pool[k])<0)return pool[k]}return pool[0]||''}
+function autoAssign(force){
+  var pool=rolePool();if(!pool.length){renderRoles();return}
+  var order=['turn','polish','chorusD','chorusE','chorusF','verseA','verseB','verseC'];var used=[];
+  if(!force){ROLE_DEFS.forEach(function(d){if(roles[d[0]]&&pool.indexOf(roles[d[0]])>=0)used.push(roles[d[0]])})}
+  order.forEach(function(key){if(force||!roles[key]||pool.indexOf(roles[key])<0){roles[key]=pickRole(key,pool,used)}if(used.indexOf(roles[key])<0)used.push(roles[key])});
+  saveAll();renderRoles();
+}
+function renderRoles(){
+  var box=$('roles');box.innerHTML='';var pool=uniq(rolePool().concat(ROLE_DEFS.map(function(d){return roles[d[0]]})));
+  if(!pool.length){box.innerHTML='<span class="hint">（先拉取模型，将按已验证名单自动分工）</span>';return}
+  ROLE_DEFS.forEach(function(d){
+    var wrap=document.createElement('div');var lab=document.createElement('label');lab.textContent=d[1];wrap.appendChild(lab);
+    var sel=document.createElement('select');sel.dataset.role=d[0];
+    pool.forEach(function(id){var o=document.createElement('option');o.value=id;o.textContent=id+(classify(id).verified?'（已验证）':'');sel.appendChild(o)});
+    if(roles[d[0]])sel.value=roles[d[0]];
+    sel.onchange=function(){roles[d[0]]=sel.value;rolesManual=true;if(checked.indexOf(sel.value)<0)checked.push(sel.value);saveAll();status('已手动调整分工：'+d[1]+' → '+sel.value)};
+    wrap.appendChild(sel);box.appendChild(wrap);
+  });
+}
+function render(){
+  var box=$('lyrics');box.innerHTML='';if(!lines.length){box.textContent='（暂无歌词）';return}
+  var lastSect='';
+  lines.forEach(function(l,i){
+    var sect=l.section||'';
+    if(sect&&sect!==lastSect){var h=document.createElement('div');h.className='sect';h.textContent='【'+sect+'】';box.appendChild(h);lastSect=sect}
+    var d=document.createElement('div');d.className='line';
+    d.appendChild(document.createTextNode(l.text));
+    var m=document.createElement('span');m.className='m';m.textContent=(i+1)+'. '+(l.role?l.role+' · ':'')+l.model+(l.polishedBy?' · 押韵/润色检查：'+l.polishedBy:'');d.appendChild(m);
+    if(l.note){var n=document.createElement('span');n.className='note';n.textContent=l.note;d.appendChild(n)}
+    box.appendChild(d);
+  });
+}
 function markCustom(){custom=true;localStorage.setItem('song_custom','1')}
 function renderModels(ids){
   allModels=ids.slice();var box=$('models');box.innerHTML='';
@@ -46,12 +87,12 @@ function renderModels(ids){
     var h=document.createElement('h3');var isVerified=g==='写歌/写作组（已验证）';
     h.textContent=g+'（'+items.length+' 个）· '+(isVerified?'默认选中':'默认不选');
     var btn=document.createElement('button');btn.className='small';btn.textContent='选中/取消本组';
-    btn.onclick=function(){markCustom();var allOn=items.every(function(id){return checked.indexOf(id)>=0});if(allOn){checked=checked.filter(function(id){return items.indexOf(id)<0})}else{items.forEach(function(id){if(checked.indexOf(id)<0)checked.push(id);delete emptyStreak[id]})}saveAll();renderModels(allModels);status('已勾选 '+checked.length+' 个模型')};
+    btn.onclick=function(){markCustom();var allOn=items.every(function(id){return checked.indexOf(id)>=0});if(allOn){checked=checked.filter(function(id){return items.indexOf(id)<0})}else{items.forEach(function(id){if(checked.indexOf(id)<0)checked.push(id);delete emptyStreak[id]})}saveAll();renderModels(allModels);if(!rolesManual)autoAssign(true);else renderRoles();status('已勾选 '+checked.length+' 个模型')};
     h.appendChild(btn);div.appendChild(h);
     items.forEach(function(id){
       var info=classify(id);var lab=document.createElement('label');lab.className='model'+(info.text?'':' nontext');
       var c=document.createElement('input');c.type='checkbox';c.checked=checked.indexOf(id)>=0;c.dataset.model=id;
-      c.onchange=function(){markCustom();if(c.checked){if(checked.indexOf(id)<0)checked.push(id);delete emptyStreak[id]}else{checked=checked.filter(function(x){return x!==id})}saveAll();status('已勾选 '+checked.length+' 个模型'+(c.checked&&!info.text?'；注意：'+id+' 是'+info.type+'模型，可能空返回':c.checked&&!info.verified?'；注意：'+id+' 未验证，可能空返回':''))};
+      c.onchange=function(){markCustom();if(c.checked){if(checked.indexOf(id)<0)checked.push(id);delete emptyStreak[id]}else{checked=checked.filter(function(x){return x!==id})}saveAll();if(!rolesManual)autoAssign(true);else renderRoles();status('已勾选 '+checked.length+' 个模型'+(c.checked&&!info.text?'；注意：'+id+' 是'+info.type+'模型，可能空返回':c.checked&&!info.verified?'；注意：'+id+' 未验证，可能空返回':''))};
       var sp=document.createElement('span');sp.textContent=id;
       var badge=document.createElement('span');badge.className='badge';badge.textContent=info.type;
       lab.appendChild(c);lab.appendChild(sp);lab.appendChild(badge);div.appendChild(lab);
@@ -82,17 +123,21 @@ async function loadModels(){
     var verifiedPresent=VERIFIED.filter(function(id){return ids.indexOf(id)>=0});
     if(!custom){checked=verifiedPresent.slice()}else{checked=checked.filter(function(id){return ids.indexOf(id)>=0})}
     saveAll();renderModels(ids);
+    if(rolesManual)autoAssign(false);else autoAssign(true);
     var counts={};ids.forEach(function(id){var g=classify(id).group;counts[g]=(counts[g]||0)+1});
     var parts=GROUP_ORDER.filter(function(g){return counts[g]}).map(function(g){return g+' '+counts[g]+' 个'});
-    if(!verifiedPresent.length){status('拉取到 '+ids.length+' 个模型（'+parts.join('、')+'），但预设已验证名单内模型不在当前接口，默认未勾选任何模型，请手动勾选文本模型。')}
-    else if(!custom){status('拉取到 '+ids.length+' 个模型，已自动归组：'+parts.join('、')+'。已默认勾选写歌/写作组 '+verifiedPresent.length+' 个已验证模型；其余组默认不选，可手动勾选。')}
-    else{status('拉取到 '+ids.length+' 个模型，已自动归组：'+parts.join('、')+'。已保留你手动勾选的 '+checked.length+' 个模型。')}
+    var roleText=ROLE_DEFS.map(function(x){return x[1].split(' · ')[0]+'='+roles[x[0]]}).join('；');
+    if(!verifiedPresent.length){status('拉取到 '+ids.length+' 个模型（'+parts.join('、')+'），但预设已验证名单内模型不在当前接口，默认未勾选任何模型，请手动勾选文本模型后点「重新自动分工」。')}
+    else{status('拉取到 '+ids.length+' 个模型，已自动归组：'+parts.join('、')+'。已按已验证名单'+(rolesManual?'保留手动分工（缺失项已补齐）':'自动分工')+'：'+roleText+'。可在「模型分工」里手动改。')}
   }catch(e){status('拉取失败：'+e.message)}
 }
-async function nextLine(model,total){
-  var prev=lines.map(function(l){return l.text}).join('\n');
-  var sys='你是一位作词人，正在和其他模型接力写同一首歌，每人每次只写一句。严格只输出下一句歌词本身，不要解释，不要编号，不要引号，不要重复已写句子。';
-  var user='主题：'+($('theme').value||'（自由发挥）')+'\n风格：'+($('style').value||'流行')+'\n情绪：'+($('mood').value||'自然')+($('rhyme').value?'\n押韵要求：'+$('rhyme').value:'')+($('extra').value?'\n额外要求：'+$('extra').value:'')+'\n计划总句数：'+total+'，现在写第 '+(lines.length+1)+' 句。'+(prev?'\n已写歌词：\n'+prev:'\n这是第一句。');
+function plan(total){var chorus=Math.max(2,Math.round((total-1)/3));var verse=total-chorus-1;return{verse:verse,chorus:chorus,outro:1}}
+function sectionOf(index,total){var p=plan(total);if(index<p.verse-1)return{section:'主歌',kind:'verse'};if(index===p.verse-1)return{section:'主歌',kind:'turn'};if(index<total-1)return{section:'副歌',kind:'chorus'};return{section:'尾声',kind:'outro'}}
+function contextText(total,index){
+  var prev=lines.map(function(l,i){return(i+1)+'.【'+(l.section||'')+'】'+l.text}).join('\n');
+  return '主题：'+($('theme').value||'（自由发挥）')+'\n风格：'+($('style').value||'流行')+'\n情绪：'+($('mood').value||'自然')+($('rhyme').value?'\n押韵要求：'+$('rhyme').value:'')+($('extra').value?'\n额外要求：'+$('extra').value:'')+'\n结构：共 '+total+' 句（主歌 '+plan(total).verse+' 句含情绪转折、副歌 '+plan(total).chorus+' 句、尾声 1 句），现在写第 '+(index+1)+' 句。'+(prev?'\n已写歌词：\n'+prev:'\n这是第一句。');
+}
+async function callModel(model,sys,user,multiline){
   aborter=new AbortController();var timedOut=false;
   var timer=setTimeout(function(){timedOut=true;if(aborter)aborter.abort()},60000);
   try{
@@ -104,72 +149,137 @@ async function nextLine(model,total){
     if(Array.isArray(content))content=content.map(function(p){return typeof p==='string'?p:((p&&(p.text||p.content))||'')}).join('');
     if(!content)content=choice.text||'';
     var text=String(content||'').trim();
-    var first=text.split(/\n+/).map(function(s){return s.trim()}).filter(Boolean)[0]||'';
-    first=first.replace(/^["“”'']+|["“”'']+$/g,'').trim();
-    if(!first){var ee=new Error(model+' 返回空内容');ee.empty=true;throw ee}
-    return first;
+    if(!multiline){text=text.split(/\n+/).map(function(s){return s.trim()}).filter(Boolean)[0]||'';text=text.replace(/^["“”'']+|["“”'']+$/g,'').trim()}
+    if(!text){var ee=new Error(model+' 返回空内容');ee.empty=true;throw ee}
+    return text;
   }catch(e){
     if(timedOut){var te=new Error(model+' 超时（60 秒）');te.timeout=true;throw te}
     throw e;
   }finally{clearTimeout(timer)}
 }
-async function run(){
-  if(running)return;saveAll();var models=checked.slice();
-  if(!$('token').value.trim()){status('请先填写令牌');return}
-  if(!models.length){status('请先拉取模型并至少勾选一个（默认勾选写歌/写作组已验证模型）');return}
-  var total=parseInt($('total').value,10)||12;running=true;
-  var cursor=models.length?lines.length%models.length:0;var skipped=[];
-  try{
-    while(running&&lines.length<total){
-      if(!models.length)throw new Error('勾选模型已全部因连续空返回被取消勾选并跳过，请重新勾选模型');
-      var order=models.slice(cursor).concat(models.slice(0,cursor));
-      var errors=[],done=false;
-      for(var i=0;i<order.length;i++){
-        if(!running)break;
-        var model=order[i];
-        status('第 '+(lines.length+1)+' / '+total+' 句 · '+model+' 正在写…'+(i>0?'（本句第 '+(i+1)+' 个尝试）':'')+(skipped.length?'；已跳过：'+skipped.join('、'):''));
-        try{
-          var text=await nextLine(model,total);
-          emptyStreak[model]=0;lines.push({model:model,text:text});saveAll();render();
-          var idx=models.indexOf(model);cursor=idx>=0?(idx+1)%models.length:0;done=true;break;
-        }catch(e){
-          if(!running||(e.name==='AbortError'&&!e.timeout))throw e;
-          errors.push(e.message);
-          if(e.empty){
-            emptyStreak[model]=(emptyStreak[model]||0)+1;
-            if(emptyStreak[model]>=2){
-              models=models.filter(function(x){return x!==model});
-              checked=checked.filter(function(x){return x!==model});
-              if(skipped.indexOf(model)<0)skipped.push(model);
-              saveAll();renderModels(allModels.length?allModels:checked);
-              status(model+' 连续空返回，已自动取消勾选并跳过，换下一个模型重试本句…');
-            }else{
-              status(model+' 空返回，换下一个模型重试本句…');
-            }
-          }else if(e.timeout){
-            status(model+' 超时，换下一个模型重试本句…');
-          }else{
-            status(model+' 报错，换下一个模型重试本句：'+e.message);
-          }
+async function callWithFallback(primary,sys,user,label,opts){
+  opts=opts||{};var exclude=opts.exclude||[];
+  var pool=uniq([primary].concat(ROLE_DEFS.map(function(d){return roles[d[0]]})).concat(checked)).filter(function(m){return m&&(m===primary||exclude.indexOf(m)<0)});
+  var errors=[];
+  for(var i=0;i<pool.length;i++){
+    if(!running)throw new Error('已停止');
+    var model=pool[i];
+    status(label+' · '+model+' 正在写…'+(i>0?'（空返回/报错后换模型，本步第 '+(i+1)+' 个尝试）':'')+(skipped.length?'；已跳过：'+skipped.join('、'):''));
+    try{
+      var text=await callModel(model,sys,user,opts.multiline);
+      emptyStreak[model]=0;return{model:model,text:text};
+    }catch(e){
+      if(!running||(e.name==='AbortError'&&!e.timeout))throw e;
+      errors.push(e.message);
+      if(e.empty){
+        emptyStreak[model]=(emptyStreak[model]||0)+1;
+        if(emptyStreak[model]>=2){
+          checked=checked.filter(function(x){return x!==model});
+          if(skipped.indexOf(model)<0)skipped.push(model);
+          saveAll();if(allModels.length)renderModels(allModels);
         }
       }
-      if(!running)break;
-      if(!done)throw new Error('第 '+(lines.length+1)+' 句已轮完勾选模型仍失败：'+errors.join('；'));
     }
-    if(running)status('完成，共 '+lines.length+' 句。'+(skipped.length?'已自动取消勾选并跳过连续空返回模型：'+skipped.join('、')+'。':''));
+  }
+  throw new Error(label+' 已轮完可用模型仍失败：'+errors.join('；'));
+}
+var SYS_ONE='你是一位作词人，正在和其他模型分工写同一首歌，每次只写一句。严格只输出这一句歌词本身，不要解释，不要编号，不要引号，不要重复已写句子。';
+async function candidates(keys,sys,user,label){
+  var out=[],used=[];
+  for(var i=0;i<keys.length;i++){
+    var key=keys[i];var name=key;
+    ROLE_DEFS.forEach(function(d){if(d[0]===key)name=d[1]});
+    try{
+      var r=await callWithFallback(roles[key],sys,user,label+' · '+name+' 生成候选',{exclude:used});
+      used.push(r.model);out.push({key:key,name:name,model:r.model,text:r.text});
+    }catch(e){if(!running)throw e;status(label+' · '+name+' 候选失败（'+e.message+'），继续其余候选…')}
+  }
+  if(!out.length)throw new Error(label+' 没有任何候选句生成成功');
+  return out;
+}
+async function chooseBest(cands,total,index,label,criterion){
+  var list=cands.map(function(c,i){return(i+1)+'.（'+c.name+' · '+c.model+'）'+c.text}).join('\n');
+  var sys='你是这首歌的押韵/润色检查员，负责从候选句中择优，必要时只做不改变原意的微改（押韵、顺口、统一意象）。严格只输出一行，格式：编号|最终句。不要解释。';
+  var user=contextText(total,index)+'\n任务：'+label+'。择优标准：'+criterion+'\n候选句：\n'+list;
+  var r=await callWithFallback(roles.polish,sys,user,label+' · 押韵/润色模型择优');
+  var m=r.text.match(/^(\d+)\s*[|｜]\s*(.+)$/);var chosen=null,final=r.text;
+  if(m){var n=parseInt(m[1],10);if(cands[n-1])chosen=cands[n-1];final=m[2].trim()}
+  if(!chosen)chosen=cands[0];
+  final=final.replace(/^["“”'']+|["“”'']+$/g,'').trim()||chosen.text;
+  return{text:final,model:chosen.model,polishModel:r.model,note:'候选：'+cands.map(function(c){return c.name.split(' · ')[0]+'（'+c.model+'）「'+c.text+'」'}).join('；')+' → 押韵/润色模型 '+r.model+' 选中'+(final!==chosen.text?'并微改':'')+'「'+chosen.text+'」'};
+}
+async function writeOne(index,total){
+  var sec=sectionOf(index,total);var ctx=contextText(total,index);var label='第 '+(index+1)+' / '+total+' 句【'+sec.section+'】';
+  if(sec.kind==='verse'){
+    var keys=['verseA','verseB','verseC'];var key=keys[index%3];var letter='ABC'[index%3];
+    var r=await callWithFallback(roles[key],SYS_ONE,ctx+'\n你的分工：主歌 '+letter+'（通用模型），接龙写主歌画面：承接上一句的场景与意象，推进一个具体画面，口语自然，为后面的情绪转折埋伏笔。',label+' 主歌 '+letter+' 接龙');
+    return{section:'主歌',role:'主歌 '+letter+' · 通用模型（画面接龙）',model:r.model,text:r.text};
+  }
+  if(sec.kind==='turn'){
+    var r2=await callWithFallback(roles.turn,SYS_ONE,ctx+'\n你的分工：情绪转折（推理模型）。这是主歌最后一句、进入副歌前的转折：想清前面画面的因果与情绪走向，用一句完成情绪反转或升华，自然引出副歌，不要写成副歌金句。',label+' 情绪转折');
+    return{section:'主歌',role:'情绪转折 · 推理模型',model:r2.model,text:r2.text};
+  }
+  if(sec.kind==='chorus'){
+    var cands=await candidates(['chorusD','chorusE','chorusF'],SYS_ONE,ctx+'\n你的分工：副歌金句候选（文风偏古/诗）。写一句可反复唱的副歌金句：意象凝练、略带古意或诗意但不晦涩，朗朗上口，与已写副歌句押韵呼应。',label+' 副歌金句');
+    var best=await chooseBest(cands,total,index,label+' 副歌金句','金句感最强、最上口、与主题和押韵要求最契合');
+    return{section:'副歌',role:'副歌金句 · 古/诗模型候选 + 润色择优',model:best.model,text:best.text,note:best.note};
+  }
+  var allKeys=ROLE_DEFS.map(function(d){return d[0]});
+  var oc=await candidates(allKeys,SYS_ONE,ctx+'\n你的分工：尾声候选。这是全曲最后一句：回扣主题与核心意象，收束情绪，与全曲语气、押韵最统一，不要引入新人物新情节。',label+' 尾声');
+  var ob=await chooseBest(oc,total,index,label+' 尾声','与全曲意象、语气、押韵最统一，收束感最强');
+  return{section:'尾声',role:'尾声 · 所有分工模型候选 + 润色择优',model:ob.model,text:ob.text,note:ob.note};
+}
+async function polishCheck(total){
+  var numbered=lines.map(function(l,i){return(i+1)+'.【'+(l.section||'')+'】'+l.text}).join('\n');
+  var sys='你是这首歌的押韵/润色检查员。检查全曲押韵、顺口与意象统一，只做必要微调：不改画面、不换金句、不增删句。严格输出修改后的全部歌词，每句一行，共 '+lines.length+' 行，不要编号，不要解释。';
+  var user=contextText(total,lines.length-1)+'\n待检查歌词：\n'+numbered;
+  var r=await callWithFallback(roles.polish,sys,user,'全曲押韵/润色检查',{multiline:true});
+  var arr=r.text.split(/\n+/).map(function(s){return s.replace(/^\d+[.、]\s*/,'').replace(/^["“”'']+|["“”'']+$/g,'').trim()}).filter(Boolean);
+  if(arr.length!==lines.length)return{ok:false,model:r.model,reason:'返回 '+arr.length+' 行，与原 '+lines.length+' 句不一致，已保留原文'};
+  var changed=0;lines.forEach(function(l,i){if(arr[i]!==l.text)changed++;l.text=arr[i];l.polishedBy=r.model});
+  saveAll();render();return{ok:true,model:r.model,changed:changed};
+}
+async function run(){
+  if(running)return;saveAll();
+  if(!$('token').value.trim()){status('请先填写令牌');return}
+  if(!checked.length&&!rolePool().length){status('请先拉取模型（默认勾选写歌/写作组已验证模型并自动分工）');return}
+  if(!rolesManual)autoAssign(true);else autoAssign(false);
+  var missing=ROLE_DEFS.filter(function(d){return!roles[d[0]]});
+  if(missing.length){status('分工不完整，请先拉取模型或手动指定：'+missing.map(function(d){return d[1]}).join('、'));return}
+  var total=parseInt($('total').value,10)||12;running=true;skipped=[];
+  var wrote=false;
+  try{
+    while(running&&lines.length<total){
+      var line=await writeOne(lines.length,total);
+      lines.push(line);wrote=true;saveAll();render();
+      status('已写 '+lines.length+' / '+total+' 句【'+line.section+'】'+line.role+' · '+line.model+'：'+line.text);
+    }
+    if(running&&wrote&&lines.length>=total){
+      try{
+        var pc=await polishCheck(total);
+        status(pc.ok?('完成，共 '+lines.length+' 句。全曲押韵/润色检查（'+pc.model+'）微调了 '+pc.changed+' 句。'+(skipped.length?'已自动取消勾选并跳过连续空返回模型：'+skipped.join('、')+'。':'')):('完成，共 '+lines.length+' 句。押韵/润色检查未采用：'+pc.reason+'。'));
+      }catch(e){if(!running)throw e;status('完成，共 '+lines.length+' 句。押韵/润色检查失败，已保留原文：'+e.message)}
+    }else if(running){status('已是 '+lines.length+' 句（总句数 '+total+'）。想续写请先把总句数调大。')}
     else status('已停止，共 '+lines.length+' 句。'+(skipped.length?'已自动取消勾选并跳过：'+skipped.join('、')+'。':''));
   }catch(e){
-    if(!running||e.name==='AbortError')status('已停止，共 '+lines.length+' 句。');
+    if(!running||e.name==='AbortError'||e.message==='已停止')status('已停止，共 '+lines.length+' 句。');
     else status('出错：'+e.message+(skipped.length?'；已自动取消勾选并跳过：'+skipped.join('、'):''));
   }finally{running=false;aborter=null;saveAll()}
 }
-function plainText(){var head=[];if($('theme').value)head.push('主题：'+$('theme').value);if($('style').value)head.push('风格：'+$('style').value);if($('mood').value)head.push('情绪：'+$('mood').value);if($('rhyme').value)head.push('押韵：'+$('rhyme').value);return(head.length?head.join('　')+'\n\n':'')+lines.map(function(l){return l.text}).join('\n')}
+function plainText(){
+  var head=[];if($('theme').value)head.push('主题：'+$('theme').value);if($('style').value)head.push('风格：'+$('style').value);if($('mood').value)head.push('情绪：'+$('mood').value);if($('rhyme').value)head.push('押韵：'+$('rhyme').value);
+  var body=[],last='';
+  lines.forEach(function(l){if(l.section&&l.section!==last){body.push('【'+l.section+'】');last=l.section}body.push(l.text)});
+  return(head.length?head.join('　')+'\n\n':'')+body.join('\n');
+}
 $('base').value=localStorage.getItem('song_base')||'https://api.jiuzho.us.ci/v1';$('token').value=localStorage.getItem('song_token')||'';$('theme').value=localStorage.getItem('song_theme')||'';$('style').value=localStorage.getItem('song_style')||'';$('mood').value=localStorage.getItem('song_mood')||'';$('rhyme').value=localStorage.getItem('song_rhyme')||'';$('extra').value=localStorage.getItem('song_extra')||'';$('total').value=localStorage.getItem('song_total')||'12';
 if(checked.length)renderModels(checked);
+if(rolePool().length){if(rolesManual)autoAssign(false);else autoAssign(true)}else renderRoles();
 render();
 $('save').onclick=function(){saveAll();status('已保存到本浏览器 localStorage')};
 $('clearToken').onclick=function(){$('token').value='';saveAll();status('令牌已清除')};
 $('loadModels').onclick=loadModels;
+$('autoRoles').onclick=function(){rolesManual=false;autoAssign(true);status('已按已验证名单重新自动分工：'+ROLE_DEFS.map(function(d){return d[1].split(' · ')[0]+'='+roles[d[0]]}).join('；'))};
 $('start').onclick=function(){if(running)return;lines=[];saveAll();render();run();};
 $('cont').onclick=run;
 $('stop').onclick=function(){running=false;if(aborter)aborter.abort();};
