@@ -13,7 +13,7 @@
 </main><script>
 var $=function(id){return document.getElementById(id)};
 var VERIFIED=['glm-5.2-adaption','glm-5.3-flash-adaption','deepseek-v4.1-flash-1017-adaption','qwen3.5-397b-adaption','auto/chat:free-freeai','auto/reasoning:free-freeai','sensenova-6.9-flash-sensenova','sensenova-6.8-flash-lite-sensenova','deepseek-flash-sensenova','glm-5.3-sensenova','gpt-5.6-sol-codex','deepseek-v4.1-flash-numes','kado-kado'];
-var EXCLUDED={'sensenova-u1.6-lite-sensenova':['画图组','画图'],'sensenova-decision-sensenova':['决策/其他组','决策']};
+VERIFIED.push('auto/coding:free-freeai','deepseek-v4.1-flash-1017','deepseek-v4.1-flash-tokenrouter','deepseek-v4.1-flash-xiaolihai','gemma-4-31b-it','gemma-4-31b-it-adaption','glm-5.2','glm-5.3-flash','gpt-6-luna-hollow','gpt-6.1-sol-hollow','gpt-6.2-sol-hollow','openrouter-free-openrouter','qwen3.5-397b','qwen4-35b-a3b','qwen4-35b-a3b-adaption');var EXCLUDED={'sensenova-u1.6-lite-sensenova':['画图组','画图'],'sensenova-decision-sensenova':['决策/其他组','决策']};
 var GROUP_ORDER=['写歌/写作组（已验证）','其他文本模型（未验证）','画图组','视频组','语音组','嵌入/排序组','决策/其他组'];
 function classify(id){
   if(VERIFIED.indexOf(id)>=0)return{group:'写歌/写作组（已验证）',type:'已验证·文本',text:true,verified:true};
