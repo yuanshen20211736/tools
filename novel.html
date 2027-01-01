@@ -1,33 +1,162 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>小说对话工具</title><style>body{font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;margin:0;background:#f6f8f7;color:#1d2b26}main{max-width:980px;margin:0 auto;padding:20px}h1{color:#0f766e}.card{background:#fff;border:1px solid #dbe7e2;border-radius:12px;padding:16px;margin:14px 0}label{display:block;font-size:13px;color:#5b6b64;margin:10px 0 4px}input,textarea,select{width:100%;box-sizing:border-box;padding:9px;border:1px solid #cbd5d1;border-radius:8px;font:inherit}textarea{min-height:70px}button{background:#0f766e;color:#fff;border:0;border-radius:8px;padding:9px 14px;cursor:pointer;margin:6px 6px 0 0}button.ghost{background:#e6efec;color:#134e4a}button:disabled{opacity:.5}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:700px){.row{grid-template-columns:1fr}}#log{white-space:pre-wrap;line-height:1.8;min-height:220px;background:#fbfdfc;border:1px solid #e2e8e5;border-radius:8px;padding:14px}.who{font-weight:700;color:#0f766e}.dir{color:#92400e}.hint{font-size:13px;color:#64748b}#status{margin-top:8px;color:#0f766e}a{color:#0f766e}</style></head><body><main><p><a href="./">← 返回小工具站</a></p><h1>📖 小说对话工具</h1><p class="hint">九州 OpenAI 兼容接口。地址与令牌仅保存在本浏览器 localStorage，不会上传到本站或写入源码。</p>
-<div class="card"><h2>接口设置</h2><div class="row"><div><label>九州地址（Base URL）</label><input id="base" placeholder="https://api.jiuzho.us.ci/v1"></div><div><label>令牌（Token）</label><input id="token" type="password" autocomplete="off" placeholder="sk-…（自己填写）"></div></div><button id="save">保存设置</button><button id="clearKey" class="ghost">清除令牌</button><button id="fetchModels">拉取模型</button><div id="status"></div><label>已拉取模型</label><select id="modelList"><option value="">（先拉取模型，或在角色处手填模型名）</option></select></div>
-<div class="card"><h2>场景与角色</h2><label>场景 / 世界观 / 前情</label><textarea id="scene" placeholder="例如：雨夜的旧书店，两个多年未见的朋友重逢…"></textarea><div id="chars"></div><button id="addChar" class="ghost">＋ 添加角色</button></div>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>小说对话工具</title><style>body{font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;margin:0;background:#f7f5f0;color:#222}main{max-width:900px;margin:0 auto;padding:24px 16px 48px}h1{font-size:26px;margin:8px 0}.card{background:#fff;border:1px solid #e3ddd2;border-radius:14px;padding:16px;margin:14px 0}h2{font-size:17px;margin:0 0 8px}label{display:block;font-size:13px;color:#555;margin:10px 0 4px}input,select,textarea{width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid #ccc;border-radius:8px;font-size:15px;background:#fff}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:640px){.row{grid-template-columns:1fr}}button{border:0;border-radius:9px;padding:10px 16px;font-size:15px;cursor:pointer;background:#222;color:#fff;margin:8px 6px 0 0}button.ghost{background:#eee;color:#222}button:disabled{opacity:.45;cursor:not-allowed}.hint{color:#777;font-size:13px}#status{white-space:pre-wrap;color:#8a5a00;font-size:14px;margin-top:10px}.char{margin:10px 0;background:#fffdf8}.del{float:right}.dir{color:#8a5a00;background:#fff8ec;border-radius:8px;padding:8px 10px;margin:8px 0}.who{font-weight:700}#log div{padding:6px 0;border-bottom:1px dashed #e8e0d2}a{color:#555}</style></head><body><main>
+<p><a href="/">← 返回小工具站</a></p><h1>📖 小说对话工具</h1><p class="hint">多个角色各绑定一个模型，轮流对话推进剧情；导演指令可随时干预走向。地址与令牌只保存在本浏览器 localStorage。</p>
+<div class="card"><h2>接口设置</h2><div class="row"><div><label>九州地址（Base URL）</label><input id="base" placeholder="https://api.jiuzho.us.ci/v1"></div><div><label>令牌（Token）</label><input id="token" type="password" placeholder="sk-…" autocomplete="off"></div></div><button id="save">保存设置与令牌</button><button id="clearKey" class="ghost">清除令牌</button><button id="fetchModels">拉取模型</button><label>已拉取模型（按预设分组；默认选「写歌/写作组」已验证模型，未验证/画图/语音/嵌入/决策组默认不选）</label><select id="modelList"><option value="">（先拉取模型）</option></select><p class="hint">预设分组：拉取后按预设名单 + 类型规则自动归组，工具默认只用已验证能正常对话/编辑的名单内模型；其他模型标注类型，可手动绑定。某句空返回/报错/超时（90 秒）会自动换下一个已验证模型重试本句，最多轮一遍；连续 2 次空返回的模型会被跳过并提示。</p></div>
+<div class="card"><h2>场景与角色</h2><label>场景 / 世界观 / 前情</label><textarea id="scene" placeholder="例如：雨夜的旧书店，两个多年未见的朋友重逢…" rows="3"></textarea><div id="chars"></div><button id="addChar" class="ghost">＋ 添加角色</button></div>
 <div class="card"><h2>导演指令</h2><label>给下一轮的导演指令（剧情走向、冲突、情绪等）</label><input id="director" placeholder="例如：让两人发现书里夹着十年前的信"><button id="applyDir">加入导演指令</button></div>
-<div class="card"><h2>连演</h2><label>自动连演轮数（每轮每个角色各说一次）</label><input id="rounds" type="number" value="3" min="1" max="50"><div><button id="start">▶ 自动连演</button><button id="stop" class="ghost" disabled>⏸ 停止</button><button id="next" class="ghost">下一句</button><button id="export" class="ghost">导出 txt</button><button id="copy" class="ghost">复制全文</button><button id="clear" class="ghost">清空对话</button></div><div id="log"></div></div></main>
-<script>
-const $=id=>document.getElementById(id),LS=localStorage;let models=[],transcript=[],turn=0,running=false,stopFlag=false;
+<div class="card"><h2>连演</h2><label>自动连演轮数（每轮每个角色各说一次）</label><input id="rounds" type="number" value="3" min="1" max="50"><div><button id="start">▶ 自动连演</button><button id="next" class="ghost">下一句</button><button id="stop" class="ghost" disabled>停止</button></div><div id="status"></div></div>
+<div class="card"><h2>对话</h2><div id="log"></div><button id="export" class="ghost">导出 txt</button><button id="copy" class="ghost">复制全文</button><button id="clear" class="ghost">清空对话</button></div>
+</main><script>
+const $=id=>document.getElementById(id),LS=localStorage;
+const VERIFIED=['glm-5.2-adaption','glm-5.3-flash-adaption','deepseek-v4.1-flash-1017-adaption','qwen3.5-397b-adaption','auto/chat:free-freeai','auto/reasoning:free-freeai','sensenova-6.9-flash-sensenova','sensenova-6.8-flash-lite-sensenova','deepseek-flash-sensenova','glm-5.3-sensenova','gpt-5.6-sol-codex','deepseek-v4.1-flash-numes','kado-kado'];
+const EXCLUDED={'sensenova-u1.6-lite-sensenova':['画图组','画图'],'sensenova-decision-sensenova':['决策/其他组','决策']};
+const GROUP_ORDER=['写歌/写作组（已验证）','其他文本模型（未验证）','画图组','视频组','语音组','嵌入/排序组','决策/其他组'];
+function classify(id){
+  if(VERIFIED.includes(id))return{group:'写歌/写作组（已验证）',type:'已验证·文本',text:true,verified:true};
+  if(EXCLUDED[id])return{group:EXCLUDED[id][0],type:EXCLUDED[id][1]+'·非文本',text:false,verified:false};
+  const s=String(id).toLowerCase();
+  if(/(image|img|dall-?e|flux|stable-?diffusion|midjourney|imagen|ideogram|recraft|seedream|sensenova-u1|text-to-image|t2i|picture)/.test(s))return{group:'画图组',type:'画图·非文本',text:false,verified:false};
+  if(/(video|sora|veo|kling|runway|hailuo|pika|wan\d|text-to-video|t2v)/.test(s))return{group:'视频组',type:'视频·非文本',text:false,verified:false};
+  if(/(tts|asr|stt|whisper|speech|audio|voice|music|suno|udio)/.test(s))return{group:'语音组',type:'语音·非文本',text:false,verified:false};
+  if(/(embedding|embed|rerank|bge)/.test(s))return{group:'嵌入/排序组',type:'嵌入/排序·非文本',text:false,verified:false};
+  if(/(decision|moderation|guard|classifier|safety|ocr)/.test(s))return{group:'决策/其他组',type:'决策/其他·非文本',text:false,verified:false};
+  return{group:'其他文本模型（未验证）',type:'文本·未验证',text:true,verified:false};
+}
+let models=[],transcript=[],turn=0,running=false,stopFlag=false,currentAbort=null;
+let emptyStreak={},skippedModels=new Set();
 $('base').value=LS.getItem('novel_base')||'https://api.jiuzho.us.ci/v1';$('token').value=LS.getItem('novel_token')||'';$('scene').value=LS.getItem('novel_scene')||'';
 try{transcript=JSON.parse(LS.getItem('novel_transcript')||'[]')}catch(e){transcript=[]}
-function status(s){$('status').textContent=s}function base(){let b=$('base').value.trim().replace(/\/+$/,'');if(!/\/v1$/.test(b))b+='/v1';return b}
+function status(s){$('status').textContent=s}
+function base(){let b=$('base').value.trim().replace(/\/+$/,'');if(!/\/v1$/.test(b))b+='/v1';return b}
 function save(){LS.setItem('novel_base',$('base').value.trim());LS.setItem('novel_token',$('token').value.trim());LS.setItem('novel_scene',$('scene').value);LS.setItem('novel_transcript',JSON.stringify(transcript));saveChars()}
-$('save').onclick=()=>{save();status('已保存到本浏览器 localStorage')};$('clearKey').onclick=()=>{$('token').value='';LS.removeItem('novel_token');status('令牌已清除')};
-async function api(path,opt){save();if(!$('token').value.trim())throw new Error('请先填写令牌');let r;try{r=await fetch(base()+path,{...opt,headers:{'Content-Type':'application/json','Authorization':'Bearer '+$('token').value.trim()}})}catch(e){throw new Error('请求失败，可能是网络或 CORS 跨域限制：'+e.message)}let t=await r.text();let j;try{j=JSON.parse(t)}catch(e){throw new Error('接口返回非 JSON（'+r.status+'）：'+t.slice(0,200))}if(!r.ok)throw new Error('接口错误 '+r.status+'：'+JSON.stringify(j).slice(0,300));return j}
-$('fetchModels').onclick=async()=>{status('拉取模型中…');try{let j=await api('/models',{method:'GET'});models=(j.data||[]).map(m=>m.id||m).filter(Boolean);$('modelList').innerHTML=models.map(m=>'<option>'+m+'</option>').join('')||'<option value="">无模型</option>';refreshModelSelects();status('已拉取 '+models.length+' 个模型')}catch(e){status(e.message)}};
-function charRow(c={}){let d=document.createElement('div');d.className='card char';d.innerHTML='<div class="row"><div><label>角色名</label><input class="cname"></div><div><label>绑定模型（拉取后可选，也可手填）</label><input class="cmodel" list="modelData" placeholder="模型名"></div></div><label>人设 / 性格 / 说话风格</label><textarea class="cpersona"></textarea><button class="ghost del">删除角色</button>';d.querySelector('.cname').value=c.name||'';d.querySelector('.cmodel').value=c.model||'';d.querySelector('.cpersona').value=c.persona||'';d.querySelector('.del').onclick=()=>{d.remove();saveChars()};$('chars').appendChild(d)}
-function refreshModelSelects(){let dl=document.getElementById('modelData');if(!dl){dl=document.createElement('datalist');dl.id='modelData';document.body.appendChild(dl)}dl.innerHTML=models.map(m=>'<option value="'+m+'">').join('')}
+$('save').onclick=()=>{save();status('已保存到本浏览器 localStorage')};
+$('clearKey').onclick=()=>{$('token').value='';LS.removeItem('novel_token');status('令牌已清除')};
+async function api(path,opt,timeoutMs){
+  save();if(!$('token').value.trim())throw new Error('请先填写令牌');
+  const ctl=new AbortController();currentAbort=ctl;let timedOut=false;
+  const timer=setTimeout(()=>{timedOut=true;ctl.abort()},timeoutMs||90000);
+  let r;
+  try{
+    r=await fetch(base()+path,{...opt,signal:ctl.signal,headers:{'Content-Type':'application/json',Authorization:'Bearer '+$('token').value.trim(),...(opt&&opt.headers||{})}});
+  }catch(e){
+    if(timedOut){const te=new Error('超时（'+Math.round((timeoutMs||90000)/1000)+' 秒）');te.timeout=true;throw te}
+    if(e.name==='AbortError')throw e;
+    throw new Error('网络请求失败（可能是地址不对或跨域 CORS）：'+e.message);
+  }finally{clearTimeout(timer);if(currentAbort===ctl)currentAbort=null}
+  const txt=await r.text();let j=null;
+  try{j=JSON.parse(txt)}catch(e){throw new Error('返回非 JSON（HTTP '+r.status+'）：'+txt.slice(0,160))}
+  if(!r.ok)throw new Error((j.error&&j.error.message)||j.message||('HTTP '+r.status));
+  return j;
+}
+$('fetchModels').onclick=async()=>{
+  status('拉取模型中…');
+  try{
+    const j=await api('/models',{method:'GET'},30000);
+    models=[];(j.data||[]).forEach(m=>{if(m&&m.id&&!models.includes(m.id))models.push(m.id)});
+    refreshModelSelects();
+    const counts={};models.forEach(id=>{const g=classify(id).group;counts[g]=(counts[g]||0)+1});
+    const parts=GROUP_ORDER.filter(g=>counts[g]).map(g=>g+' '+counts[g]+' 个');
+    const verifiedPresent=VERIFIED.filter(id=>models.includes(id));
+    const badBound=chars().filter(c=>c.model&&!classify(c.model).text).map(c=>c.name+'（'+c.model+'，'+classify(c.model).type+'）');
+    let msg='已拉取 '+models.length+' 个模型，已自动归组：'+parts.join('、')+'。';
+    msg+=verifiedPresent.length?('默认已选写歌/写作组已验证模型 '+$('modelList').value+'；其余组默认不选，可手动绑定。'):'预设已验证名单内模型不在当前接口，请手动选择文本模型。';
+    if(badBound.length)msg+='注意：'+badBound.join('、')+' 绑定的是非文本模型，生成时会自动跳过并换已验证模型。';
+    status(msg);
+  }catch(e){status(e.message)}
+};
+function sortedModels(){return models.slice().sort((a,b)=>GROUP_ORDER.indexOf(classify(a).group)-GROUP_ORDER.indexOf(classify(b).group))}
+function refreshModelSelects(){
+  const sel=$('modelList');sel.innerHTML='';
+  if(!models.length){sel.innerHTML='<option value="">（先拉取模型）</option>'}
+  GROUP_ORDER.forEach(g=>{
+    const items=models.filter(id=>classify(id).group===g);if(!items.length)return;
+    const og=document.createElement('optgroup');og.label=g+(g==='写歌/写作组（已验证）'?'·默认选中':'·默认不选');
+    items.forEach(id=>{const o=document.createElement('option');o.value=id;o.textContent=id+'（'+classify(id).type+'）';og.appendChild(o)});
+    sel.appendChild(og);
+  });
+  const firstVerified=VERIFIED.find(id=>models.includes(id));
+  const firstText=models.find(id=>classify(id).text);
+  if(firstVerified)sel.value=firstVerified;else if(firstText)sel.value=firstText;
+  let dl=document.getElementById('modelData');
+  if(!dl){dl=document.createElement('datalist');dl.id='modelData';document.body.appendChild(dl)}
+  dl.innerHTML='';
+  sortedModels().forEach(id=>{const o=document.createElement('option');o.value=id;o.label=classify(id).group+'·'+classify(id).type;dl.appendChild(o)});
+}
+function charRow(c={}){
+  const d=document.createElement('div');d.className='card char';
+  d.innerHTML='<div class="row"><div><label>角色名</label><input class="cname"></div><div><label>绑定模型（拉取后可选，默认用已验证名单；也可手填）</label><input class="cmodel" list="modelData" placeholder="例如：'+VERIFIED[0]+'"></div></div><label>性格 / 说话风格</label><input class="cpersona" placeholder="例如：沉稳，话不多"><button class="ghost del">删除角色</button>';
+  d.querySelector('.cname').value=c.name||'';d.querySelector('.cmodel').value=c.model||'';d.querySelector('.cpersona').value=c.persona||'';
+  d.querySelector('.del').onclick=()=>{d.remove();saveChars()};
+  d.querySelector('.cmodel').onchange=e=>{const v=e.target.value.trim();skippedModels.delete(v);delete emptyStreak[v];saveChars();if(v&&!classify(v).text)status('注意：'+v+' 是'+classify(v).type+'模型，生成时会自动跳过并换已验证模型');else if(v&&!classify(v).verified)status('注意：'+v+' 未验证，可能空返回；空返回时会自动换已验证模型重试本句')};
+  $('chars').appendChild(d);
+}
 function chars(){return[...document.querySelectorAll('.char')].map(d=>({name:d.querySelector('.cname').value.trim(),model:d.querySelector('.cmodel').value.trim(),persona:d.querySelector('.cpersona').value.trim()})).filter(c=>c.name)}
 function saveChars(){LS.setItem('novel_chars',JSON.stringify(chars()))}
 let savedChars=[];try{savedChars=JSON.parse(LS.getItem('novel_chars')||'[]')}catch(e){}
-if(savedChars.length)savedChars.forEach(charRow);else{charRow({name:'角色甲',persona:'沉稳，话不多'});charRow({name:'角色乙',persona:'活泼，好奇心强'})}
-$('addChar').onclick=()=>charRow();refreshModelSelects();
-function render(){$('log').innerHTML=transcript.map(x=>x.role==='导演'?'<div class="dir">【导演】'+esc(x.text)+'</div>':'<div><span class="who">'+esc(x.role)+'：</span>'+esc(x.text)+'</div>').join('')||'（暂无对话）';$('log').scrollTop=1e9}
-function esc(s){return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}render();
-$('applyDir').onclick=()=>{let v=$('director').value.trim();if(!v)return;transcript.push({role:'导演',text:v});$('director').value='';save();render()};
-async function speak(){let cs=chars();if(!cs.length)throw new Error('请至少添加一个角色');let c=cs[turn%cs.length];turn++;let model=c.model||$('modelList').value;if(!model)throw new Error('角色「'+c.name+'」未绑定模型，请拉取模型后选择或手填');let hist=transcript.map(x=>(x.role==='导演'?'【导演指令】':x.role+'：')+x.text).join('\n');let sys='你正在参与小说对话连演。场景：'+($('scene').value||'（未设定）')+'\n你扮演角色「'+c.name+'」，人设：'+(c.persona||'（未设定）')+'\n其他角色：'+cs.filter(x=>x!==c).map(x=>x.name).join('、')+'\n只输出该角色这一轮的台词与必要的动作描写，不要替其他角色说话，不要加角色名前缀，不要解释。';let j=await api('/chat/completions',{method:'POST',body:JSON.stringify({model,messages:[{role:'system',content:sys},{role:'user',content:'已有对话：\n'+(hist||'（开场）')+'\n\n请以「'+c.name+'」的身份接下一句。'}],temperature:0.9})});let text=((j.choices||[])[0]||{}).message?.content?.trim()||'';if(!text)throw new Error('模型未返回内容');transcript.push({role:c.name,text});save();render()}
-$('next').onclick=async()=>{status('生成中…');try{await speak();status('')}catch(e){status(e.message)}};
-$('start').onclick=async()=>{if(running)return;running=true;stopFlag=false;$('start').disabled=true;$('stop').disabled=false;let total=(parseInt($('rounds').value)||1)*Math.max(1,chars().length);try{for(let i=0;i<total&&!stopFlag;i++){status('自动连演中 '+(i+1)+'/'+total);await speak()}}catch(e){status(e.message)}running=false;$('start').disabled=false;$('stop').disabled=true;if(!stopFlag)status('连演完成')};
-$('stop').onclick=()=>{stopFlag=true;status('将在本句后停止')};
+if(savedChars.length)savedChars.forEach(charRow);
+else{charRow({name:'角色甲',persona:'沉稳，话不多',model:VERIFIED[0]});charRow({name:'角色乙',persona:'活泼，好奇心强',model:VERIFIED[1]})}
+$('addChar').onclick=()=>charRow({model:VERIFIED[chars().length%VERIFIED.length]});refreshModelSelects();
+function esc(s){return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+function render(){$('log').innerHTML=transcript.map(x=>x.role==='导演'?'<div class="dir">【导演】'+esc(x.text)+'</div>':'<div><span class="who">'+esc(x.role)+'：</span>'+esc(x.text)+'</div>').join('')||'<p class="hint">（暂无对话）</p>'}render();
+$('applyDir').onclick=()=>{const v=$('director').value.trim();if(!v)return;transcript.push({role:'导演',text:v});$('director').value='';save();render()};
+async function speak(){
+  const cs=chars();if(!cs.length)throw new Error('请至少添加一个角色');
+  const c=cs[turn%cs.length];
+  const bound=c.model||$('modelList').value;
+  const notes=[];const pool=[];
+  const add=id=>{if(id&&!pool.includes(id)&&!skippedModels.has(id)&&classify(id).text)pool.push(id)};
+  if(bound&&!classify(bound).text)notes.push('已跳过'+c.name+'绑定的非文本模型 '+bound+'（'+classify(bound).type+'）');
+  else if(bound&&skippedModels.has(bound))notes.push('已跳过连续空返回模型 '+bound);
+  else add(bound);
+  for(let k=1;k<cs.length;k++){const m=cs[(turn+k)%cs.length].model;if(m&&classify(m).verified)add(m)}
+  const verifiedPool=models.length?VERIFIED.filter(id=>models.includes(id)):VERIFIED;
+  verifiedPool.forEach(add);
+  if(!pool.length){cs.forEach(x=>add(x.model));add($('modelList').value)}
+  if(!pool.length)throw new Error('角色「'+c.name+'」没有可用文本模型，请拉取模型或绑定已验证模型');
+  const history=transcript.slice(-30).map(x=>x.role==='导演'?'【导演指令】'+x.text:x.role+'：'+x.text).join('\n');
+  const sys='你正在参与一部多角色小说对话。你只扮演角色「'+c.name+'」'+(c.persona?'，性格/说话风格：'+c.persona:'')+'。场景：'+($('scene').value||'（未设定）')+'。每次只输出「'+c.name+'」这一句台词（可带简短动作描写），不要替其他角色说话，不要加角色名前缀，不要解释。';
+  const user=(history?'已有对话：\n'+history+'\n':'')+'现在轮到「'+c.name+'」说话，只输出这一句。';
+  const errors=[];
+  for(let i=0;i<pool.length;i++){
+    if(stopFlag)throw new Error('已停止');
+    const model=pool[i];
+    status('生成中… '+c.name+' · '+model+(i>0?'（本句第 '+(i+1)+' 个尝试）':'')+(notes.length?'；'+notes.join('；'):''));
+    try{
+      const j=await api('/chat/completions',{method:'POST',body:JSON.stringify({model:model,messages:[{role:'system',content:sys},{role:'user',content:user}],temperature:0.9})},90000);
+      const choice=(j.choices&&j.choices[0])||{};const msg=choice.message||{};let content=msg.content;
+      if(Array.isArray(content))content=content.map(p=>typeof p==='string'?p:((p&&(p.text||p.content))||'')).join('');
+      if(!content)content=choice.text||'';
+      const text=String(content||'').trim();
+      if(!text){const ee=new Error(model+' 返回空内容');ee.empty=true;throw ee}
+      emptyStreak[model]=0;turn++;
+      transcript.push({role:c.name,text:text});save();render();
+      if(model!==bound)notes.push(c.name+' 本句已换用 '+model+'（原绑定 '+(bound||'无')+' 空返回/报错/超时或非文本）');
+      return notes.join('；');
+    }catch(e){
+      if(stopFlag||(e.name==='AbortError'&&!e.timeout))throw new Error('已停止');
+      errors.push(e.message);
+      if(e.empty){
+        emptyStreak[model]=(emptyStreak[model]||0)+1;
+        if(emptyStreak[model]>=2){skippedModels.add(model);notes.push(model+' 连续空返回，已跳过（本次会话不再使用；手动重新绑定可恢复）');status(model+' 连续空返回，已跳过，换下一个模型重试本句…')}
+        else status(model+' 空返回，换下一个模型重试本句…');
+      }else if(e.timeout){status(model+' 超时，换下一个模型重试本句…')}
+      else status(model+' 报错，换下一个模型重试本句：'+e.message);
+    }
+  }
+  throw new Error('本句已轮完可用模型仍失败（角色未推进，可重试）：'+errors.join('；')+(notes.length?'；'+notes.join('；'):''));
+}
+$('next').onclick=async()=>{if(running)return;status('生成中…');try{const note=await speak();status(note||'')}catch(e){status(e.message)}};
+$('start').onclick=async()=>{
+  if(running)return;running=true;stopFlag=false;$('start').disabled=true;$('stop').disabled=false;
+  const total=(parseInt($('rounds').value)||1)*Math.max(1,chars().length);const notes=[];
+  try{
+    for(let i=0;i<total&&!stopFlag;i++){const note=await speak();if(note)notes.push(note);status('连演中 '+(i+1)+' / '+total+(notes.length?'；'+notes[notes.length-1]:''))}
+    status(stopFlag?'已停止。':'连演完成。'+(notes.length?'提示：'+[...new Set(notes)].join('；'):''));
+  }catch(e){status(e.message==='已停止'?'已停止。':e.message)}
+  finally{running=false;$('start').disabled=false;$('stop').disabled=true}
+};
+$('stop').onclick=()=>{stopFlag=true;if(currentAbort)currentAbort.abort();status('正在停止…')};
 $('clear').onclick=()=>{if(confirm('清空对话？')){transcript=[];turn=0;save();render()}};
-function fullText(){return ($('scene').value?'场景：'+$('scene').value+'\n\n':'')+transcript.map(x=>x.role==='导演'?'【导演】'+x.text:x.role+'：'+x.text).join('\n')}
-$('export').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([fullText()],{type:'text/plain;charset=utf-8'}));a.download='novel-dialogue.txt';a.click();URL.revokeObjectURL(a.href)};
+function fullText(){return($('scene').value?'场景：'+$('scene').value+'\n\n':'')+transcript.map(x=>x.role==='导演'?'【导演】'+x.text:x.role+'：'+x.text).join('\n')}
+$('export').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([fullText()],{type:'text/plain;charset=utf-8'}));a.download='小说对话.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 $('copy').onclick=async()=>{await navigator.clipboard.writeText(fullText());status('已复制全文')};
 </script></body></html>
