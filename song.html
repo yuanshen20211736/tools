@@ -11,7 +11,7 @@
 <div class="row"><div><label>情绪</label><input id="mood" placeholder="例如：温暖治愈、伤感、热血"></div><div><label>押韵要求</label><input id="rhyme" placeholder="例如：句尾押 ang 韵 / 双句押韵 / 不强求"></div></div>
 <div class="row"><div><label>总句数</label><select id="total"><option>8</option><option selected>12</option><option>16</option><option>20</option><option>24</option></select></div><div><label>额外要求（可选）</label><input id="extra" placeholder="例如：不要英文、带地名"></div></div>
 <button id="start">开始写歌</button><button id="cont" class="ghost">续写</button><button id="stop" class="ghost">停止</button><button id="copyBtn" class="ghost">复制歌词</button><button id="clearBtn" class="ghost">清空歌词</button><button id="exportBtn" class="ghost">导出 txt</button>
-<div id="status">就绪。先拉取模型，确认分工，再开始。</div><p class="hint">结构按总句数自动划分：如 12 句 = 主歌 7 句（含情绪转折）+ 副歌 4 句 + 尾声 1 句。「开始写歌」从头写满；「续写」按当前位置所属段落继续写到总句数（想多写先把总句数调大）。每句下方显示分工与实际模型，副歌/尾声还显示候选与择优结果。</p></div>
+<div id="status">就绪。先拉取模型，确认分工，再开始。</div><p class="hint">人情味版：每句要求具体生活细节、真人口语、情绪克制不喊口号，避免星辰大海/时光荏苒等AI腔套话，允许不完美和留白，像真人经历；润色检查专门删AI腔。结构按总句数自动划分：如 12 句 = 主歌 7 句（含情绪转折）+ 副歌 4 句 + 尾声 1 句。「开始写歌」从头写满；「续写」按当前位置所属段落继续写到总句数（想多写先把总句数调大）。每句下方显示分工与实际模型，副歌/尾声还显示候选与择优结果。</p></div>
 <div class="card"><h2 style="margin-top:0">歌词</h2><div id="lyrics"></div></div>
 </main><script>
 var $=function(id){return document.getElementById(id)};
@@ -183,7 +183,7 @@ async function callWithFallback(primary,sys,user,label,opts){
   }
   throw new Error(label+' 已轮完可用模型仍失败：'+errors.join('；'));
 }
-var SYS_ONE='你是一位作词人，正在和其他模型分工写同一首歌，每次只写一句。严格只输出这一句歌词本身，不要解释，不要编号，不要引号，不要重复已写句子。';
+var HUMAN='【人情味要求，最高优先级】每句必须落到具体生活细节：一个时间、地点、物件、动作，或一句真人真会说的话（如没喝完的水、改了又删的消息、楼下没关的灯），不要只写抽象情绪。用真人口语，像跟朋友说话、随口哼出来，可有停顿、重复、半句没说完。情绪克制，不喊口号、不煽情升华、不总结人生道理，难过就写难过时的样子。严禁AI腔套话：星辰大海、时光荏苒、岁月如歌、繁华落尽、余生漫漫、温柔了岁月、惊艳了时光、不负韶华、诗和远方、岁月静好、治愈所有、拥抱未来、追逐梦想之光等，也不要空泛排比、万能意象堆砌、作文式抒情。允许不完美和留白：不必句句押韵对仗、意思说满，留一点没说出口的。整体要像一个真人亲身经历过的事，不要像文案或励志海报。';var SYS_ONE=HUMAN+'你是一位作词人，正在和其他模型分工写同一首歌，每次只写一句。严格只输出这一句歌词本身，不要解释，不要编号，不要引号，不要重复已写句子。';
 async function candidates(keys,sys,user,label){
   var out=[],used=[];
   for(var i=0;i<keys.length;i++){
@@ -199,7 +199,7 @@ async function candidates(keys,sys,user,label){
 }
 async function chooseBest(cands,total,index,label,criterion){
   var list=cands.map(function(c,i){return(i+1)+'.（'+c.name+' · '+c.model+'）'+c.text}).join('\n');
-  var sys='你是这首歌的押韵/润色检查员，负责从候选句中择优，必要时只做不改变原意的微改（押韵、顺口、统一意象）。严格只输出一行，格式：编号|最终句。不要解释。';
+  var sys=HUMAN+'你是这首歌的押韵/润色检查员，负责从候选句中择优，优先选最像真人经历、最有具体生活细节和真人口语感、情绪克制不喊口号的一句；候选里有AI腔套话（星辰大海/时光荏苒/岁月如歌/繁华落尽/余生漫漫/温柔了岁月/惊艳了时光/不负韶华/诗和远方/岁月静好等）或空泛排比、作文式抒情的，直接淘汰，实在要选就先改掉AI腔、换成具体生活细节，允许不完美和留白，必要时只做不改变原意的微改（押韵、顺口、统一意象）。严格只输出一行，格式：编号|最终句。不要解释。';
   var user=contextText(total,index)+'\n任务：'+label+'。择优标准：'+criterion+'\n候选句：\n'+list;
   var r=await callWithFallback(roles.polish,sys,user,label+' · 押韵/润色模型择优');
   var m=r.text.match(/^(\d+)\s*[|｜]\s*(.+)$/);var chosen=null,final=r.text;
@@ -212,26 +212,26 @@ async function writeOne(index,total){
   var sec=sectionOf(index,total);var ctx=contextText(total,index);var label='第 '+(index+1)+' / '+total+' 句【'+sec.section+'】';
   if(sec.kind==='verse'){
     var keys=['verseA','verseB','verseC'];var key=keys[index%3];var letter='ABC'[index%3];
-    var r=await callWithFallback(roles[key],SYS_ONE,ctx+'\n你的分工：主歌 '+letter+'（通用模型），接龙写主歌画面：承接上一句的场景与意象，推进一个具体画面，口语自然，为后面的情绪转折埋伏笔。',label+' 主歌 '+letter+' 接龙');
+    var r=await callWithFallback(roles[key],SYS_ONE,ctx+'\n你的分工：主歌 '+letter+'（通用模型），接龙写主歌画面（人情味：这句要有一个看得见摸得着的生活细节，像真人刚经历过、顺口说出来的，口语一点，情绪克制别喊口号，严禁星辰大海/时光荏苒等AI腔套话，允许留白不必说满）：承接上一句的场景与意象，推进一个具体画面，口语自然，为后面的情绪转折埋伏笔。',label+' 主歌 '+letter+' 接龙');
     return{section:'主歌',role:'主歌 '+letter+' · 通用模型（画面接龙）',model:r.model,text:r.text};
   }
   if(sec.kind==='turn'){
-    var r2=await callWithFallback(roles.turn,SYS_ONE,ctx+'\n你的分工：情绪转折（推理模型）。这是主歌最后一句、进入副歌前的转折：想清前面画面的因果与情绪走向，用一句完成情绪反转或升华，自然引出副歌，不要写成副歌金句。',label+' 情绪转折');
+    var r2=await callWithFallback(roles.turn,SYS_ONE,ctx+'\n你的分工：情绪转折（推理模型）。这是主歌最后一句、进入副歌前的转折（人情味：转折落在具体生活细节或一句真人口语上，情绪克制、不喊口号、不升华，严禁星辰大海/时光荏苒等AI腔套话，允许不完美、留一点没说出口的）：想清前面画面的因果与情绪走向，用一句完成情绪反转或升华，自然引出副歌，不要写成副歌金句。',label+' 情绪转折');
     return{section:'主歌',role:'情绪转折 · 推理模型',model:r2.model,text:r2.text};
   }
   if(sec.kind==='chorus'){
-    var cands=await candidates(['chorusD','chorusE','chorusF'],SYS_ONE,ctx+'\n你的分工：副歌金句候选（文风偏古/诗）。写一句可反复唱的副歌金句：意象凝练、略带古意或诗意但不晦涩，朗朗上口，与已写副歌句押韵呼应。',label+' 副歌金句');
+    var cands=await candidates(['chorusD','chorusE','chorusF'],SYS_ONE,ctx+'\n你的分工：副歌金句候选（文风可偏古/诗，但人情味优先：金句也要落在具体生活细节和真人口语上，像真人哼得出口的一句，情绪克制不喊口号、不煽情升华，别堆辞藻，严禁星辰大海/时光荏苒/岁月如歌/不负韶华等AI腔套话，允许不完美和留白）。写一句可反复唱的副歌金句：意象凝练、略带古意或诗意但不晦涩，朗朗上口，与已写副歌句押韵呼应。',label+' 副歌金句');
     var best=await chooseBest(cands,total,index,label+' 副歌金句','金句感最强、最上口、与主题和押韵要求最契合');
     return{section:'副歌',role:'副歌金句 · 古/诗模型候选 + 润色择优',model:best.model,text:best.text,note:best.note};
   }
   var allKeys=ROLE_DEFS.map(function(d){return d[0]});
-  var oc=await candidates(allKeys,SYS_ONE,ctx+'\n你的分工：尾声候选。这是全曲最后一句：回扣主题与核心意象，收束情绪，与全曲语气、押韵最统一，不要引入新人物新情节。',label+' 尾声');
+  var oc=await candidates(allKeys,SYS_ONE,ctx+'\n你的分工：尾声候选。这是全曲最后一句（人情味：收在一个具体生活细节或一句没说完的真人口语上，情绪克制、留白收尾，不要总结升华、不要喊口号，严禁星辰大海/时光荏苒/余生漫漫等AI腔套话，像真人经历完这件事轻轻放下）：回扣主题与核心意象，收束情绪，与全曲语气、押韵最统一，不要引入新人物新情节。',label+' 尾声');
   var ob=await chooseBest(oc,total,index,label+' 尾声','与全曲意象、语气、押韵最统一，收束感最强');
   return{section:'尾声',role:'尾声 · 所有分工模型候选 + 润色择优',model:ob.model,text:ob.text,note:ob.note};
 }
 async function polishCheck(total){
   var numbered=lines.map(function(l,i){return(i+1)+'.【'+(l.section||'')+'】'+l.text}).join('\n');
-  var sys='你是这首歌的押韵/润色检查员。检查全曲押韵、顺口与意象统一，只做必要微调：不改画面、不换金句、不增删句。严格输出修改后的全部歌词，每句一行，共 '+lines.length+' 行，不要编号，不要解释。';
+  var sys=HUMAN+'你是这首歌的押韵/润色检查员。检查全曲押韵、顺口与意象统一，并专门删AI腔：逐句排查星辰大海、时光荏苒、岁月如歌、繁华落尽、余生漫漫、温柔了岁月、惊艳了时光、不负韶华、诗和远方、岁月静好、治愈所有、拥抱未来、追逐梦想之光等套话，以及空泛排比、万能意象堆砌、喊口号式升华、作文式抒情；凡有AI腔的句子必须改写，换成具体生活细节（时间/地点/物件/动作/一句真人口语），情绪克制，允许不完美和留白，像真人亲身经历。其余只做必要微调：不改画面、不换金句、不增删句；但删AI腔优先于不换金句。严格输出修改后的全部歌词，每句一行，共 '+lines.length+' 行，不要编号，不要解释。';
   var user=contextText(total,lines.length-1)+'\n待检查歌词：\n'+numbered;
   var r=await callWithFallback(roles.polish,sys,user,'全曲押韵/润色检查',{multiline:true});
   var arr=r.text.split(/\n+/).map(function(s){return s.replace(/^\d+[.、]\s*/,'').replace(/^["“”'']+|["“”'']+$/g,'').trim()}).filter(Boolean);
