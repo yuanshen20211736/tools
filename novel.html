@@ -8,7 +8,7 @@
 </main><script>
 const $=id=>document.getElementById(id),LS=localStorage;
 const VERIFIED=['glm-5.2-adaption','glm-5.3-flash-adaption','deepseek-v4.1-flash-1017-adaption','qwen3.5-397b-adaption','auto/chat:free-freeai','auto/reasoning:free-freeai','sensenova-6.9-flash-sensenova','sensenova-6.8-flash-lite-sensenova','deepseek-flash-sensenova','glm-5.3-sensenova','gpt-5.6-sol-codex','deepseek-v4.1-flash-numes','kado-kado'];
-VERIFIED.push('auto/coding:free-freeai','deepseek-v4.1-flash-1017','deepseek-v4.1-flash-tokenrouter','deepseek-v4.1-flash-xiaolihai','gemma-4-31b-it','gemma-4-31b-it-adaption','glm-5.2','glm-5.3-flash','gpt-6-luna-hollow','gpt-6.1-sol-hollow','gpt-6.2-sol-hollow','openrouter-free-openrouter','qwen3.5-397b','qwen4-35b-a3b','qwen4-35b-a3b-adaption');const EXCLUDED={'sensenova-u1.6-lite-sensenova':['画图组','画图'],'sensenova-decision-sensenova':['决策/其他组','决策']};
+VERIFIED.push('auto/coding:free-freeai','deepseek-v4.1-flash-1017','deepseek-v4.1-flash-tokenrouter','deepseek-v4.1-flash-xiaolihai','gemma-4-31b-it','gemma-4-31b-it-adaption','glm-5.2','glm-5.3-flash','gpt-6-luna-hollow','gpt-6.1-sol-hollow','gpt-6.2-sol-hollow','openrouter-free-openrouter','qwen3.5-397b','qwen4-35b-a3b','qwen4-35b-a3b-adaption');VERIFIED.push('deepseek/deepseek-v4-pro-qiniu','z-ai/glm-5.4-qiniu','z-ai/glm-5.3-qiniu','z-ai/glm-5.2-qiniu','qwen/qwen4-max-qiniu','qwen/qwen3.7-max-qiniu','moonshotai/kimi-k3-qiniu','moonshotai/kimi-k2.6-qiniu','bytedance/doubao-seed-2-1-pro-qiniu','doubao-seed-2.0-pro-qiniu','minimax/minimax-m4-qiniu','minimax/minimax-m3-qiniu','tencent/hy4-qiniu','xiaomi/mimo-v2.6-pro-qiniu');const EXCLUDED={'sensenova-u1.6-lite-sensenova':['画图组','画图'],'sensenova-decision-sensenova':['决策/其他组','决策']};
 const GROUP_ORDER=['写歌/写作组（已验证）','其他文本模型（未验证）','画图组','视频组','语音组','嵌入/排序组','决策/其他组'];
 function classify(id){
   if(VERIFIED.includes(id))return{group:'写歌/写作组（已验证）',type:'已验证·文本',text:true,verified:true};
@@ -121,7 +121,7 @@ async function speak(){
     const model=pool[i];
     status('生成中… '+c.name+' · '+model+(i>0?'（本句第 '+(i+1)+' 个尝试）':'')+(notes.length?'；'+notes.join('；'):''));
     try{
-      const j=await api('/chat/completions',{method:'POST',body:JSON.stringify({model:model,messages:[{role:'system',content:sys},{role:'user',content:user}],temperature:0.9})},90000);
+      const j=await api('/chat/completions',{method:'POST',body:JSON.stringify({model:model,messages:[{role:'system',content:sys},{role:'user',content:user}],temperature:(/kimi-k.*-qiniu/.test(model)?1:0.9)})},90000);
       const choice=(j.choices&&j.choices[0])||{};const msg=choice.message||{};let content=msg.content;
       if(Array.isArray(content))content=content.map(p=>typeof p==='string'?p:((p&&(p.text||p.content))||'')).join('');
       if(!content)content=choice.text||'';
