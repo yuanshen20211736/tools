@@ -1,18 +1,170 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>写歌工具</title><style>body{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#eef3f1;color:#17352f;margin:0}main{max-width:980px;margin:auto;padding:28px 18px 60px}a{color:#0f766e;text-decoration:none}h1{color:#0f766e}section{background:#fff;border-radius:16px;padding:20px;margin:16px 0;box-shadow:0 4px 20px rgba(0,0,0,.06)}label{display:block;font-size:14px;color:#5b6b66;margin:12px 0 5px}input{width:100%;box-sizing:border-box;padding:11px;border:1px solid #cbd5d1;border-radius:9px;background:#f7faf9;font:inherit}.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:640px){.row{grid-template-columns:1fr}}button{border:0;border-radius:9px;padding:11px 18px;background:#e6efec;color:#17352f;cursor:pointer;font:inherit;margin:12px 8px 0 0}button.primary{background:#0f766e;color:#fff}button:disabled{opacity:.45;cursor:not-allowed}#models{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.model{display:flex;align-items:center;gap:6px;border:1px solid #cbd5d1;border-radius:999px;padding:7px 12px;background:#f7faf9;font-size:14px}.model input{width:auto;margin:0}#lyrics{min-height:220px;line-height:2;font-size:18px}.line small{color:#0f766e;font-size:12px;margin-left:10px}.hint,#status{color:#5b6b66;font-size:14px}</style></head><body><main><a href="/">← 返回小工具站</a><h1>🎵 写歌工具</h1><p class="hint">九州 OpenAI 兼容接口。地址与令牌仅保存在本浏览器 localStorage，不会上传到本站或写入源码。勾选多个模型后，每个模型依次负责一句歌词，轮流接力写下去。</p><section><h2>接口设置</h2><div class="row"><div><label>九州地址（Base URL）</label><input id="base" placeholder="https://api.jiuzho.us.ci/v1"></div><div><label>令牌（Token）</label><input id="token" type="password" placeholder="sk-…（自己填写）"></div></div><button class="primary" id="save">保存设置</button><button id="clearToken">清除令牌</button><button id="loadModels">拉取模型</button><label>勾选参与写歌的模型（按勾选顺序轮流，每句换一个）</label><div id="models"><span class="hint">（先拉取模型）</span></div></section><section><h2>歌曲要求</h2><div class="row"><div><label>主题</label><input id="theme" placeholder="例如：异地恋、毕业、故乡的河"></div><div><label>风格</label><input id="style" placeholder="例如：民谣、流行、说唱、国风"></div></div><div class="row"><div><label>情绪</label><input id="mood" placeholder="例如：温暖治愈、伤感、热血"></div><div><label>押韵要求</label><input id="rhyme" placeholder="例如：句尾押 ang 韵 / 双句押韵 / 不限"></div></div><label>总句数</label><input id="total" type="number" min="1" max="200" value="16" style="max-width:180px"><div><button class="primary" id="start">▶ 开始写歌</button><button id="stop" disabled>⏸ 停止</button><button id="cont">续写</button><button id="exportBtn">导出 txt</button><button id="copyBtn">复制歌词</button><button id="clearBtn">清空歌词</button></div><p id="status"></p><p class="hint">「开始写歌」从头写满总句数；「续写」在已有歌词后继续写到总句数（想多写先把总句数调大）。</p></section><section><h2>歌词</h2><div id="lyrics">（暂无歌词）</div></section></main><script>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>写歌工具</title><style>body{font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;margin:0;background:#faf7f2;color:#222}main{max-width:880px;margin:0 auto;padding:24px 16px 48px}h1{font-size:26px;margin:8px 0 4px}.sub{color:#666;margin:0 0 18px}.card{background:#fff;border:1px solid #e5ddd2;border-radius:14px;padding:16px;margin:14px 0}label{display:block;font-size:13px;color:#555;margin:10px 0 4px}input,select,textarea{width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid #ccc;border-radius:8px;font-size:15px;background:#fff}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:640px){.row{grid-template-columns:1fr}}button{border:0;border-radius:9px;padding:10px 16px;font-size:15px;cursor:pointer;background:#222;color:#fff;margin:6px 6px 0 0}button.ghost{background:#eee;color:#222}button.small{padding:4px 10px;font-size:13px;background:#eee;color:#222;margin:0 0 0 8px}.hint{color:#777;font-size:13px}#status{white-space:pre-wrap;background:#fff8ec;border:1px solid #f0dfbd;border-radius:10px;padding:10px 12px;margin:12px 0;font-size:14px}.group{margin:14px 0}.group h3{font-size:15px;margin:0 0 8px}.model{display:inline-flex;align-items:center;gap:6px;border:1px solid #ddd;border-radius:999px;padding:6px 10px;margin:4px 6px 4px 0;font-size:14px;color:#222}.model input{width:auto}.model.nontext{opacity:.6}.badge{font-size:12px;color:#8a6d1f;background:#fff3d6;border-radius:999px;padding:1px 7px}.line{padding:8px 10px;border-bottom:1px dashed #e8e0d2}.line .m{color:#999;font-size:12px;margin-right:8px}a{color:#555}</style></head><body><main>
+<p><a href="/">← 返回小工具站</a></p>
+<h1>🎵 写歌工具</h1><p class="sub">九州 OpenAI 兼容接口。地址与令牌只保存在本浏览器 localStorage，不会上传到本站或写入源码。勾选多个模型后，每个模型轮流写一句。</p>
+<div class="card"><label>接口地址（OpenAI 兼容）</label><input id="base" placeholder="https://api.jiuzho.us.ci/v1"><label>令牌（只存在本浏览器）</label><input id="token" type="password" placeholder="sk-…" autocomplete="off">
+<button id="save">保存设置与令牌</button><button id="clearToken" class="ghost">清除令牌</button><button id="loadModels">拉取模型</button>
+<p class="hint">预设分组：拉取后按预设名单 + 类型规则自动归组。「写歌/写作组」只含已验证能正常对话/编辑的模型并默认勾选；未验证文本、画图、语音、嵌入、决策等组默认不勾选（可手动勾选）。某句空返回/报错/超时（60 秒）会自动换下一个勾选模型重试本句，最多轮一遍；连续 2 次空返回的模型会自动取消勾选并跳过。</p><div id="models"></div></div>
+<div class="card"><div class="row"><div><label>主题</label><input id="theme" placeholder="例如：雨夜的车站"></div><div><label>风格</label><input id="style" placeholder="例如：民谣 / 流行 / 说唱"></div></div>
+<div class="row"><div><label>情绪</label><input id="mood" placeholder="例如：温暖治愈、伤感、热血"></div><div><label>押韵要求</label><input id="rhyme" placeholder="例如：句尾押 ang 韵 / 双句押韵 / 不强求"></div></div>
+<div class="row"><div><label>总句数</label><select id="total"><option>8</option><option selected>12</option><option>16</option><option>20</option><option>24</option></select></div><div><label>额外要求（可选）</label><input id="extra" placeholder="例如：带副歌、不要英文"></div></div>
+<button id="start">开始写歌</button><button id="cont" class="ghost">续写</button><button id="stop" class="ghost">停止</button><button id="copyBtn" class="ghost">复制歌词</button><button id="clearBtn" class="ghost">清空歌词</button><button id="exportBtn" class="ghost">导出 txt</button>
+<div id="status">就绪。先拉取模型并勾选，再开始。</div><p class="hint">「开始写歌」从头写满总句数；「续写」在已有歌词后继续写到总句数（想多写先把总句数调大）。</p></div>
+<div class="card"><h2 style="margin-top:0">歌词</h2><div id="lyrics"></div></div>
+</main><script>
 var $=function(id){return document.getElementById(id)};
+var VERIFIED=['glm-5.2-adaption','glm-5.3-flash-adaption','deepseek-v4.1-flash-1017-adaption','qwen3.5-397b-adaption','auto/chat:free-freeai','auto/reasoning:free-freeai','sensenova-6.9-flash-sensenova','sensenova-6.8-flash-lite-sensenova','deepseek-flash-sensenova','glm-5.3-sensenova','gpt-5.6-sol-codex','deepseek-v4.1-flash-numes','kado-kado'];
+var EXCLUDED={'sensenova-u1.6-lite-sensenova':['画图组','画图'],'sensenova-decision-sensenova':['决策/其他组','决策']};
+var GROUP_ORDER=['写歌/写作组（已验证）','其他文本模型（未验证）','画图组','视频组','语音组','嵌入/排序组','决策/其他组'];
+function classify(id){
+  if(VERIFIED.indexOf(id)>=0)return{group:'写歌/写作组（已验证）',type:'已验证·文本',text:true,verified:true};
+  if(EXCLUDED[id])return{group:EXCLUDED[id][0],type:EXCLUDED[id][1]+'·非文本',text:false,verified:false};
+  var s=String(id).toLowerCase();
+  if(/(image|img|dall-?e|flux|stable-?diffusion|midjourney|imagen|ideogram|recraft|seedream|sensenova-u1|text-to-image|t2i|picture)/.test(s))return{group:'画图组',type:'画图·非文本',text:false,verified:false};
+  if(/(video|sora|veo|kling|runway|hailuo|pika|wan\d|text-to-video|t2v)/.test(s))return{group:'视频组',type:'视频·非文本',text:false,verified:false};
+  if(/(tts|asr|stt|whisper|speech|audio|voice|music|suno|udio)/.test(s))return{group:'语音组',type:'语音·非文本',text:false,verified:false};
+  if(/(embedding|embed|rerank|bge)/.test(s))return{group:'嵌入/排序组',type:'嵌入/排序·非文本',text:false,verified:false};
+  if(/(decision|moderation|guard|classifier|safety|ocr)/.test(s))return{group:'决策/其他组',type:'决策/其他·非文本',text:false,verified:false};
+  return{group:'其他文本模型（未验证）',type:'文本·未验证',text:true,verified:false};
+}
 var lines=[];try{lines=JSON.parse(localStorage.getItem('song_lines')||'[]')}catch(e){lines=[]}
 var checked=[];try{checked=JSON.parse(localStorage.getItem('song_checked')||'[]')}catch(e){checked=[]}
-var running=false,aborter=null;
-function saveAll(){localStorage.setItem('song_base',$('base').value.trim());localStorage.setItem('song_token',$('token').value.trim());localStorage.setItem('song_theme',$('theme').value);localStorage.setItem('song_style',$('style').value);localStorage.setItem('song_mood',$('mood').value);localStorage.setItem('song_rhyme',$('rhyme').value);localStorage.setItem('song_total',$('total').value);localStorage.setItem('song_checked',JSON.stringify(checked));localStorage.setItem('song_lines',JSON.stringify(lines));}
+var custom=localStorage.getItem('song_custom')==='1';
+var allModels=[],emptyStreak={},running=false,aborter=null;
+if(!custom)checked=checked.filter(function(id){return classify(id).verified});
+function saveAll(){localStorage.setItem('song_base',$('base').value.trim());localStorage.setItem('song_token',$('token').value.trim());localStorage.setItem('song_theme',$('theme').value);localStorage.setItem('song_style',$('style').value);localStorage.setItem('song_mood',$('mood').value);localStorage.setItem('song_rhyme',$('rhyme').value);localStorage.setItem('song_extra',$('extra').value);localStorage.setItem('song_total',$('total').value);localStorage.setItem('song_checked',JSON.stringify(checked));localStorage.setItem('song_lines',JSON.stringify(lines));localStorage.setItem('song_custom',custom?'1':'0')}
 function status(t){$('status').textContent=t}
-function baseUrl(){return ($('base').value.trim()||'https://api.jiuzho.us.ci/v1').replace(/\/+$/,'')}
-function render(){var box=$('lyrics');box.innerHTML='';if(!lines.length){box.textContent='（暂无歌词）';return}lines.forEach(function(l,i){var d=document.createElement('div');d.className='line';d.textContent=l.text;var s=document.createElement('small');s.textContent=(i+1)+' · '+l.model;d.appendChild(s);box.appendChild(d)});}
-function renderModels(ids){var box=$('models');box.innerHTML='';if(!ids.length){box.innerHTML='<span class="hint">（没有拉取到模型）</span>';return}ids.forEach(function(id){var lab=document.createElement('label');lab.className='model';var c=document.createElement('input');c.type='checkbox';c.checked=checked.indexOf(id)>=0;c.onchange=function(){if(c.checked){if(checked.indexOf(id)<0)checked.push(id)}else{checked=checked.filter(function(x){return x!==id})}saveAll();status('已勾选 '+checked.length+' 个模型：'+checked.join('、'))};lab.appendChild(c);lab.appendChild(document.createTextNode(id));box.appendChild(lab)});}
-async function loadModels(){saveAll();if(!$('token').value.trim()){status('请先填写令牌');return}status('正在拉取模型…');try{var r=await fetch(baseUrl()+'/models',{headers:{Authorization:'Bearer '+$('token').value.trim()}});var j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||('HTTP '+r.status));var ids=(j.data||[]).map(function(m){return m.id}).filter(Boolean);checked=checked.filter(function(id){return ids.indexOf(id)>=0});renderModels(ids);saveAll();status('拉取到 '+ids.length+' 个模型，已勾选 '+checked.length+' 个')}catch(e){status('拉取模型失败：'+e.message)}}
-async function nextLine(model,total){var prev=lines.map(function(l){return l.text}).join('\n');var sys='你是一位作词人，正在和其他模型接力写同一首歌词，每人每次只写一句。严格只输出下一句歌词本身，不要解释、不要编号、不要引号、不要空行，不要重复已有歌词。';var user='主题：'+($('theme').value||'不限')+'\n风格：'+($('style').value||'不限')+'\n情绪：'+($('mood').value||'不限')+'\n押韵要求：'+($('rhyme').value||'不限')+'\n全曲共 '+total+' 句，现在写第 '+(lines.length+1)+' 句。\n已写歌词：\n'+(prev||'（还没有，这是第一句）')+'\n请紧接上文，只输出下一句歌词。';aborter=new AbortController();var r=await fetch(baseUrl()+'/chat/completions',{method:'POST',signal:aborter.signal,headers:{'Content-Type':'application/json',Authorization:'Bearer '+$('token').value.trim()},body:JSON.stringify({model:model,temperature:0.9,messages:[{role:'system',content:sys},{role:'user',content:user}]})});var j=await r.json();if(!r.ok)throw new Error(model+'：'+((j.error&&j.error.message)||('HTTP '+r.status)));var text=((j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||'').trim();var first=text.split(/\n+/).map(function(s){return s.trim()}).filter(Boolean)[0]||'';first=first.replace(/^[0-9]+[.、)）]\s*/,'').replace(/^["“”'']+|["“”'']+$/g,'').trim();if(!first)throw new Error(model+' 返回了空内容');return first;}
-async function run(){if(running)return;saveAll();var models=checked.slice();if(!$('token').value.trim()){status('请先填写令牌');return}if(!models.length){status('请先拉取模型并至少勾选一个');return}var total=Math.max(1,Math.min(200,parseInt($('total').value,10)||16));if(lines.length>=total){status('已写满 '+total+' 句；想续写请先把总句数调大');return}running=true;$('start').disabled=true;$('cont').disabled=true;$('stop').disabled=false;try{while(running&&lines.length<total){var model=models[lines.length%models.length];status('第 '+(lines.length+1)+' / '+total+' 句 · '+model+' 正在写…');var text=await nextLine(model,total);lines.push({text:text,model:model});saveAll();render();}status(running?('完成，共 '+lines.length+' 句'):'已停止，已写 '+lines.length+' 句，可点「续写」继续');}catch(e){status(e.name==='AbortError'?('已停止，已写 '+lines.length+' 句，可点「续写」继续'):('出错：'+e.message+'（已写 '+lines.length+' 句，可点「续写」重试）'));}running=false;$('start').disabled=false;$('cont').disabled=false;$('stop').disabled=true;}
-function plainText(){var head=[];if($('theme').value)head.push('主题：'+$('theme').value);if($('style').value)head.push('风格：'+$('style').value);if($('mood').value)head.push('情绪：'+$('mood').value);if($('rhyme').value)head.push('押韵：'+$('rhyme').value);return (head.length?head.join('　')+'\n\n':'')+lines.map(function(l){return l.text}).join('\n');}
-$('base').value=localStorage.getItem('song_base')||'https://api.jiuzho.us.ci/v1';$('token').value=localStorage.getItem('song_token')||'';$('theme').value=localStorage.getItem('song_theme')||'';$('style').value=localStorage.getItem('song_style')||'';$('mood').value=localStorage.getItem('song_mood')||'';$('rhyme').value=localStorage.getItem('song_rhyme')||'';$('total').value=localStorage.getItem('song_total')||'16';
+function baseUrl(){return($('base').value.trim()||'https://api.jiuzho.us.ci/v1').replace(/\/+$/,'')}
+function render(){var box=$('lyrics');box.innerHTML='';if(!lines.length){box.textContent='（暂无歌词）';return}lines.forEach(function(l,i){var d=document.createElement('div');d.className='line';var m=document.createElement('span');m.className='m';m.textContent=(i+1)+'. '+l.model;d.appendChild(m);d.appendChild(document.createTextNode(l.text));box.appendChild(d)})}
+function markCustom(){custom=true;localStorage.setItem('song_custom','1')}
+function renderModels(ids){
+  allModels=ids.slice();var box=$('models');box.innerHTML='';
+  if(!ids.length){box.innerHTML='<span class="hint">（没有拉取到模型）</span>';return}
+  var groups={};ids.forEach(function(id){var g=classify(id).group;(groups[g]=groups[g]||[]).push(id)});
+  GROUP_ORDER.forEach(function(g){
+    var items=groups[g];if(!items||!items.length)return;
+    var div=document.createElement('div');div.className='group';
+    var h=document.createElement('h3');var isVerified=g==='写歌/写作组（已验证）';
+    h.textContent=g+'（'+items.length+' 个）· '+(isVerified?'默认选中':'默认不选');
+    var btn=document.createElement('button');btn.className='small';btn.textContent='选中/取消本组';
+    btn.onclick=function(){markCustom();var allOn=items.every(function(id){return checked.indexOf(id)>=0});if(allOn){checked=checked.filter(function(id){return items.indexOf(id)<0})}else{items.forEach(function(id){if(checked.indexOf(id)<0)checked.push(id);delete emptyStreak[id]})}saveAll();renderModels(allModels);status('已勾选 '+checked.length+' 个模型')};
+    h.appendChild(btn);div.appendChild(h);
+    items.forEach(function(id){
+      var info=classify(id);var lab=document.createElement('label');lab.className='model'+(info.text?'':' nontext');
+      var c=document.createElement('input');c.type='checkbox';c.checked=checked.indexOf(id)>=0;c.dataset.model=id;
+      c.onchange=function(){markCustom();if(c.checked){if(checked.indexOf(id)<0)checked.push(id);delete emptyStreak[id]}else{checked=checked.filter(function(x){return x!==id})}saveAll();status('已勾选 '+checked.length+' 个模型'+(c.checked&&!info.text?'；注意：'+id+' 是'+info.type+'模型，可能空返回':c.checked&&!info.verified?'；注意：'+id+' 未验证，可能空返回':''))};
+      var sp=document.createElement('span');sp.textContent=id;
+      var badge=document.createElement('span');badge.className='badge';badge.textContent=info.type;
+      lab.appendChild(c);lab.appendChild(sp);lab.appendChild(badge);div.appendChild(lab);
+    });
+    box.appendChild(div);
+  });
+}
+async function fetchJson(url,opts,timeoutMs){
+  var ctl=new AbortController();var timedOut=false;
+  var timer=setTimeout(function(){timedOut=true;ctl.abort()},timeoutMs);
+  opts=opts||{};opts.signal=ctl.signal;
+  try{
+    var r=await fetch(url,opts);var txt=await r.text();var d=null;
+    try{d=JSON.parse(txt)}catch(e){throw new Error('返回非 JSON（HTTP '+r.status+'）：'+txt.slice(0,120))}
+    return{r:r,d:d};
+  }catch(e){
+    if(timedOut){var te=new Error('超时（'+Math.round(timeoutMs/1000)+' 秒）');te.timeout=true;throw te}
+    throw e;
+  }finally{clearTimeout(timer)}
+}
+async function loadModels(){
+  saveAll();if(!$('token').value.trim()){status('请先填写令牌');return}status('正在拉取模型…');
+  try{
+    var out=await fetchJson(baseUrl()+'/models',{headers:{Authorization:'Bearer '+$('token').value.trim()}},30000);
+    var r=out.r,d=out.d;
+    if(!r.ok)throw new Error((d.error&&d.error.message)||('HTTP '+r.status));
+    var ids=[];(d.data||[]).forEach(function(m){if(m&&m.id&&ids.indexOf(m.id)<0)ids.push(m.id)});
+    var verifiedPresent=VERIFIED.filter(function(id){return ids.indexOf(id)>=0});
+    if(!custom){checked=verifiedPresent.slice()}else{checked=checked.filter(function(id){return ids.indexOf(id)>=0})}
+    saveAll();renderModels(ids);
+    var counts={};ids.forEach(function(id){var g=classify(id).group;counts[g]=(counts[g]||0)+1});
+    var parts=GROUP_ORDER.filter(function(g){return counts[g]}).map(function(g){return g+' '+counts[g]+' 个'});
+    if(!verifiedPresent.length){status('拉取到 '+ids.length+' 个模型（'+parts.join('、')+'），但预设已验证名单内模型不在当前接口，默认未勾选任何模型，请手动勾选文本模型。')}
+    else if(!custom){status('拉取到 '+ids.length+' 个模型，已自动归组：'+parts.join('、')+'。已默认勾选写歌/写作组 '+verifiedPresent.length+' 个已验证模型；其余组默认不选，可手动勾选。')}
+    else{status('拉取到 '+ids.length+' 个模型，已自动归组：'+parts.join('、')+'。已保留你手动勾选的 '+checked.length+' 个模型。')}
+  }catch(e){status('拉取失败：'+e.message)}
+}
+async function nextLine(model,total){
+  var prev=lines.map(function(l){return l.text}).join('\n');
+  var sys='你是一位作词人，正在和其他模型接力写同一首歌，每人每次只写一句。严格只输出下一句歌词本身，不要解释，不要编号，不要引号，不要重复已写句子。';
+  var user='主题：'+($('theme').value||'（自由发挥）')+'\n风格：'+($('style').value||'流行')+'\n情绪：'+($('mood').value||'自然')+($('rhyme').value?'\n押韵要求：'+$('rhyme').value:'')+($('extra').value?'\n额外要求：'+$('extra').value:'')+'\n计划总句数：'+total+'，现在写第 '+(lines.length+1)+' 句。'+(prev?'\n已写歌词：\n'+prev:'\n这是第一句。');
+  aborter=new AbortController();var timedOut=false;
+  var timer=setTimeout(function(){timedOut=true;if(aborter)aborter.abort()},60000);
+  try{
+    var r=await fetch(baseUrl()+'/chat/completions',{method:'POST',signal:aborter.signal,headers:{'Content-Type':'application/json',Authorization:'Bearer '+$('token').value.trim()},body:JSON.stringify({model:model,messages:[{role:'system',content:sys},{role:'user',content:user}],temperature:0.9})});
+    var txt=await r.text();var d=null;
+    try{d=JSON.parse(txt)}catch(e){throw new Error(model+' 返回非 JSON（HTTP '+r.status+'）：'+txt.slice(0,120))}
+    if(!r.ok)throw new Error(model+'：'+((d.error&&d.error.message)||('HTTP '+r.status)));
+    var choice=(d.choices&&d.choices[0])||{};var msg=choice.message||{};var content=msg.content;
+    if(Array.isArray(content))content=content.map(function(p){return typeof p==='string'?p:((p&&(p.text||p.content))||'')}).join('');
+    if(!content)content=choice.text||'';
+    var text=String(content||'').trim();
+    var first=text.split(/\n+/).map(function(s){return s.trim()}).filter(Boolean)[0]||'';
+    first=first.replace(/^["“”'']+|["“”'']+$/g,'').trim();
+    if(!first){var ee=new Error(model+' 返回空内容');ee.empty=true;throw ee}
+    return first;
+  }catch(e){
+    if(timedOut){var te=new Error(model+' 超时（60 秒）');te.timeout=true;throw te}
+    throw e;
+  }finally{clearTimeout(timer)}
+}
+async function run(){
+  if(running)return;saveAll();var models=checked.slice();
+  if(!$('token').value.trim()){status('请先填写令牌');return}
+  if(!models.length){status('请先拉取模型并至少勾选一个（默认勾选写歌/写作组已验证模型）');return}
+  var total=parseInt($('total').value,10)||12;running=true;
+  var cursor=models.length?lines.length%models.length:0;var skipped=[];
+  try{
+    while(running&&lines.length<total){
+      if(!models.length)throw new Error('勾选模型已全部因连续空返回被取消勾选并跳过，请重新勾选模型');
+      var order=models.slice(cursor).concat(models.slice(0,cursor));
+      var errors=[],done=false;
+      for(var i=0;i<order.length;i++){
+        if(!running)break;
+        var model=order[i];
+        status('第 '+(lines.length+1)+' / '+total+' 句 · '+model+' 正在写…'+(i>0?'（本句第 '+(i+1)+' 个尝试）':'')+(skipped.length?'；已跳过：'+skipped.join('、'):''));
+        try{
+          var text=await nextLine(model,total);
+          emptyStreak[model]=0;lines.push({model:model,text:text});saveAll();render();
+          var idx=models.indexOf(model);cursor=idx>=0?(idx+1)%models.length:0;done=true;break;
+        }catch(e){
+          if(!running||(e.name==='AbortError'&&!e.timeout))throw e;
+          errors.push(e.message);
+          if(e.empty){
+            emptyStreak[model]=(emptyStreak[model]||0)+1;
+            if(emptyStreak[model]>=2){
+              models=models.filter(function(x){return x!==model});
+              checked=checked.filter(function(x){return x!==model});
+              if(skipped.indexOf(model)<0)skipped.push(model);
+              saveAll();renderModels(allModels.length?allModels:checked);
+              status(model+' 连续空返回，已自动取消勾选并跳过，换下一个模型重试本句…');
+            }else{
+              status(model+' 空返回，换下一个模型重试本句…');
+            }
+          }else if(e.timeout){
+            status(model+' 超时，换下一个模型重试本句…');
+          }else{
+            status(model+' 报错，换下一个模型重试本句：'+e.message);
+          }
+        }
+      }
+      if(!running)break;
+      if(!done)throw new Error('第 '+(lines.length+1)+' 句已轮完勾选模型仍失败：'+errors.join('；'));
+    }
+    if(running)status('完成，共 '+lines.length+' 句。'+(skipped.length?'已自动取消勾选并跳过连续空返回模型：'+skipped.join('、')+'。':''));
+    else status('已停止，共 '+lines.length+' 句。'+(skipped.length?'已自动取消勾选并跳过：'+skipped.join('、')+'。':''));
+  }catch(e){
+    if(!running||e.name==='AbortError')status('已停止，共 '+lines.length+' 句。');
+    else status('出错：'+e.message+(skipped.length?'；已自动取消勾选并跳过：'+skipped.join('、'):''));
+  }finally{running=false;aborter=null;saveAll()}
+}
+function plainText(){var head=[];if($('theme').value)head.push('主题：'+$('theme').value);if($('style').value)head.push('风格：'+$('style').value);if($('mood').value)head.push('情绪：'+$('mood').value);if($('rhyme').value)head.push('押韵：'+$('rhyme').value);return(head.length?head.join('　')+'\n\n':'')+lines.map(function(l){return l.text}).join('\n')}
+$('base').value=localStorage.getItem('song_base')||'https://api.jiuzho.us.ci/v1';$('token').value=localStorage.getItem('song_token')||'';$('theme').value=localStorage.getItem('song_theme')||'';$('style').value=localStorage.getItem('song_style')||'';$('mood').value=localStorage.getItem('song_mood')||'';$('rhyme').value=localStorage.getItem('song_rhyme')||'';$('extra').value=localStorage.getItem('song_extra')||'';$('total').value=localStorage.getItem('song_total')||'12';
 if(checked.length)renderModels(checked);
 render();
 $('save').onclick=function(){saveAll();status('已保存到本浏览器 localStorage')};
@@ -23,5 +175,5 @@ $('cont').onclick=run;
 $('stop').onclick=function(){running=false;if(aborter)aborter.abort();};
 $('clearBtn').onclick=function(){if(running)return;lines=[];saveAll();render();status('歌词已清空')};
 $('copyBtn').onclick=async function(){if(!lines.length){status('暂无歌词可复制');return}try{await navigator.clipboard.writeText(plainText());status('歌词已复制')}catch(e){status('复制失败：'+e.message)}};
-$('exportBtn').onclick=function(){if(!lines.length){status('暂无歌词可导出');return}var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([plainText()],{type:'text/plain;charset=utf-8'}));a.download='歌词.txt';a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},1000);status('已导出 歌词.txt')};
+$('exportBtn').onclick=function(){if(!lines.length){status('暂无歌词可导出');return}var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([plainText()],{type:'text/plain;charset=utf-8'}));a.download='歌词.txt';a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},1000)};
 </script></body></html>
