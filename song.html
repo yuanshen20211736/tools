@@ -16,7 +16,7 @@
 </main><script>
 var $=function(id){return document.getElementById(id)};
 var VERIFIED=['glm-5.2-adaption','glm-5.3-flash-adaption','deepseek-v4.1-flash-1017-adaption','qwen3.5-397b-adaption','auto/chat:free-freeai','auto/reasoning:free-freeai','sensenova-6.9-flash-sensenova','sensenova-6.8-flash-lite-sensenova','deepseek-flash-sensenova','glm-5.3-sensenova','gpt-5.6-sol-codex','deepseek-v4.1-flash-numes','kado-kado'];
-VERIFIED.push('auto/coding:free-freeai','deepseek-v4.1-flash-1017','deepseek-v4.1-flash-tokenrouter','deepseek-v4.1-flash-xiaolihai','gemma-4-31b-it','gemma-4-31b-it-adaption','glm-5.2','glm-5.3-flash','gpt-6-luna-hollow','gpt-6.1-sol-hollow','gpt-6.2-sol-hollow','openrouter-free-openrouter','qwen3.5-397b','qwen4-35b-a3b','qwen4-35b-a3b-adaption');var EXCLUDED={'sensenova-u1.6-lite-sensenova':['画图组','画图'],'sensenova-decision-sensenova':['决策/其他组','决策']};
+VERIFIED.push('auto/coding:free-freeai','deepseek-v4.1-flash-1017','deepseek-v4.1-flash-tokenrouter','deepseek-v4.1-flash-xiaolihai','gemma-4-31b-it','gemma-4-31b-it-adaption','glm-5.2','glm-5.3-flash','gpt-6-luna-hollow','gpt-6.1-sol-hollow','gpt-6.2-sol-hollow','openrouter-free-openrouter','qwen3.5-397b','qwen4-35b-a3b','qwen4-35b-a3b-adaption');VERIFIED.push('deepseek/deepseek-v4-pro-qiniu','z-ai/glm-5.4-qiniu','z-ai/glm-5.3-qiniu','z-ai/glm-5.2-qiniu','qwen/qwen4-max-qiniu','qwen/qwen3.7-max-qiniu','moonshotai/kimi-k3-qiniu','moonshotai/kimi-k2.6-qiniu','bytedance/doubao-seed-2-1-pro-qiniu','doubao-seed-2.0-pro-qiniu','minimax/minimax-m4-qiniu','minimax/minimax-m3-qiniu','tencent/hy4-qiniu','xiaomi/mimo-v2.6-pro-qiniu');var EXCLUDED={'sensenova-u1.6-lite-sensenova':['画图组','画图'],'sensenova-decision-sensenova':['决策/其他组','决策']};
 var GROUP_ORDER=['写歌/写作组（已验证）','其他文本模型（未验证）','画图组','视频组','语音组','嵌入/排序组','决策/其他组'];
 function classify(id){
   if(VERIFIED.indexOf(id)>=0)return{group:'写歌/写作组（已验证）',type:'已验证·文本',text:true,verified:true};
@@ -30,7 +30,7 @@ function classify(id){
   return{group:'其他文本模型（未验证）',type:'文本·未验证',text:true,verified:false};
 }
 var ROLE_DEFS=[['verseA','主歌 A · 通用模型（画面接龙）'],['verseB','主歌 B · 通用模型（画面接龙）'],['verseC','主歌 C · 通用模型（画面接龙）'],['turn','情绪转折 · 推理模型'],['chorusD','副歌 D · 文风偏古/诗（金句候选）'],['chorusE','副歌 E · 文风偏古/诗（金句候选）'],['chorusF','副歌 F · 文风偏古/诗（金句候选）'],['polish','押韵/润色检查 · 择优与微改']];
-var ROLE_PREF={turn:[/auto\/reasoning/,/reasoning/,/deepseek-v4\.1-flash-1017-adaption/,/gpt-.*sol/,/qwen3\.5-397b/,/glm-5\.2/],polish:[/gpt-.*sol/,/qwen3\.5-397b/,/glm-5\.2/,/deepseek/,/glm-5\.3/],chorusD:[/qwen/,/glm/,/sensenova/,/gemma/,/deepseek/],chorusE:[/glm/,/qwen/,/sensenova/,/gemma/,/deepseek/],chorusF:[/sensenova/,/qwen/,/glm/,/gemma/,/deepseek/],verseA:[/auto\/chat/,/flash/,/sensenova/,/gemma/,/glm/,/qwen/],verseB:[/flash/,/gemma/,/sensenova/,/glm/,/qwen/],verseC:[/sensenova/,/flash/,/gemma/,/qwen/,/glm/]};
+var ROLE_PREF={turn:[/auto\/reasoning/,/reasoning/,/glm-5\.4-qiniu/,/deepseek-v4-pro-qiniu/,/deepseek-v4\.1-flash-1017-adaption/,/gpt-.*sol/,/qwen3\.5-397b/,/glm-5\.2/],polish:[/kimi-k3-qiniu/,/qwen4-max-qiniu/,/gpt-.*sol/,/qwen3\.5-397b/,/glm-5\.2/,/deepseek/,/glm-5\.3/],chorusD:[/qwen3\.7-max-qiniu/,/hy4-qiniu/,/qwen/,/glm/,/sensenova/,/gemma/,/deepseek/],chorusE:[/doubao-seed-2-1-pro-qiniu/,/mimo.*-qiniu/,/glm/,/qwen/,/sensenova/,/gemma/,/deepseek/],chorusF:[/minimax-m4-qiniu/,/glm-5\.3-qiniu/,/sensenova/,/qwen/,/glm/,/gemma/,/deepseek/],verseA:[/doubao-seed-2\.0-pro-qiniu/,/auto\/chat/,/flash/,/sensenova/,/gemma/,/glm/,/qwen/],verseB:[/minimax-m3-qiniu/,/flash/,/gemma/,/sensenova/,/glm/,/qwen/],verseC:[/kimi-k2\.6-qiniu/,/sensenova/,/flash/,/gemma/,/qwen/,/glm/]};
 var lines=[];try{lines=JSON.parse(localStorage.getItem('song_lines')||'[]')}catch(e){lines=[]}
 var checked=[];try{checked=JSON.parse(localStorage.getItem('song_checked')||'[]')}catch(e){checked=[]}
 var roles={};try{roles=JSON.parse(localStorage.getItem('song_roles')||'{}')}catch(e){roles={}}
@@ -141,7 +141,7 @@ async function callModel(model,sys,user,multiline){
   aborter=new AbortController();var timedOut=false;
   var timer=setTimeout(function(){timedOut=true;if(aborter)aborter.abort()},60000);
   try{
-    var r=await fetch(baseUrl()+'/chat/completions',{method:'POST',signal:aborter.signal,headers:{'Content-Type':'application/json',Authorization:'Bearer '+$('token').value.trim()},body:JSON.stringify({model:model,messages:[{role:'system',content:sys},{role:'user',content:user}],temperature:0.9})});
+    var r=await fetch(baseUrl()+'/chat/completions',{method:'POST',signal:aborter.signal,headers:{'Content-Type':'application/json',Authorization:'Bearer '+$('token').value.trim()},body:JSON.stringify({model:model,messages:[{role:'system',content:sys},{role:'user',content:user}],temperature:(/kimi-k.*-qiniu/.test(model)?1:0.9)})});
     var txt=await r.text();var d=null;
     try{d=JSON.parse(txt)}catch(e){throw new Error(model+' 返回非 JSON（HTTP '+r.status+'）：'+txt.slice(0,120))}
     if(!r.ok)throw new Error(model+'：'+((d.error&&d.error.message)||('HTTP '+r.status)));
