@@ -180,12 +180,12 @@
     <!-- 邮箱生成 -->
     <section class="tool" id="tool-mail">
       <h2>无限邮箱地址生成</h2>
-      <p class="desc">你的域名 <span class="mono">foster3452.dynv6.net</span> 已开通 catch-all：任意名字都能收信，全部转发到你的 163 邮箱。给每个网站用一个专属地址，垃圾邮件来自哪一目了然。</p>
+      <p class="desc">你的三个域名 <span class="mono">foster3452.dynv6.net</span>、<span class="mono">muse-mail.xyz</span>、<span class="mono">yuanshen2021.dpdns.org</span> 已开通 catch-all，可选域名或随机轮换：任意名字都能收信，全部转发到你的 163 邮箱。给每个网站用一个专属地址，垃圾邮件来自哪一目了然。</p>
       <label for="mailName">地址名字（留空则随机生成）</label>
       <input class="field mono" id="mailName" placeholder="例如 taobao、github、shop2026" autocomplete="off">
       <div class="row">
         <div>
-          <label for="mailStyle">随机风格</label>
+          <label for="mailDomain">域名</label><select class="field" id="mailDomain"><option value="random">随机轮换（三个域名）</option><option value="foster3452.dynv6.net">@foster3452.dynv6.net</option><option value="muse-mail.xyz">@muse-mail.xyz</option><option value="yuanshen2021.dpdns.org">@yuanshen2021.dpdns.org</option></select><label for="mailStyle">随机风格</label>
           <select class="field" id="mailStyle">
             <option value="word">单词 + 数字</option>
             <option value="engname">英文名 + 数字</option>
@@ -435,11 +435,11 @@
     </section>
 
     <section class="tool" id="tool-engname">
-      <h2>英文姓名生成</h2>
-      <p class="desc">随机生成英文名 + 姓，点一下复制。</p>
+      <h2>姓名生成（英文 / 日文）</h2>
+      <p class="desc">随机生成英文或日文姓名（日文含汉字/假名与罗马音），可选男女或混合，点一下复制。</p>
       <div class="row">
         <div>
-          <label for="engGender">性别</label>
+          <label for="engLang">语言</label><select class="field" id="engLang"><option value="en">英文名</option><option value="jp">日文名（日本名字）</option></select><label for="engGender">性别</label>
           <select class="field" id="engGender">
             <option value="any">不限</option>
             <option value="male">男名</option>
@@ -527,7 +527,7 @@
     ["timestamp","时间戳","时间戳 unix 转换"],
     ["bmi","BMI 计算","体重 身高 健康"],
     ["stopwatch","秒表计时","秒表 计时器 倒计时器"],
-    ["engname","英文姓名","英文 姓名 随机 name"]
+    ["engname","英文/日文姓名","英文 日文 日本 姓名 随机 name japanese"]
   ];
   var nav = $("toolNav");
   TOOLS.forEach(function(t, i){
@@ -557,7 +557,7 @@
   });
 
   /* ---------- mail generator ---------- */
-  var DOMAIN = "foster3452.dynv6.net";
+  var DOMAINS = ["foster3452.dynv6.net", "muse-mail.xyz", "yuanshen2021.dpdns.org"];  var domainIdx = 0;  function mailDomain(){ var s = $("mailDomain"); var v = s ? s.value : "random"; if(v && v !== "random") return v; var d = DOMAINS[domainIdx % DOMAINS.length]; domainIdx++; return d; }
   function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
   function rndNum(d){ var n=""; for(var i=0;i<d;i++) n+=Math.floor(Math.random()*10); return n; }
   function randomName(){
@@ -590,7 +590,7 @@
     var seen = seenSet("seenMails"), name, tries=0;
     do { name = randomName(); tries++; } while (seen.has(name) && tries < 200);
     seen.add(name); markSeen("seenMails", seen);
-    return name + "@" + DOMAIN;
+    return name + "@" + mailDomain();
   }
   $("mailGen").addEventListener("click", function(){
     var name = $("mailName").value.trim().toLowerCase().replace(/[^a-z0-9._-]/g, "");
@@ -598,7 +598,7 @@
       var seen = seenSet("seenMails");
       if (seen.has(name)){ toast("这个名字以前生成过，换一个"); return; }
       seen.add(name); markSeen("seenMails", seen);
-      addMailItem(name + "@" + DOMAIN);
+      addMailItem(name + "@" + mailDomain());
     } else {
       addMailItem(uniqueMail());
     }
@@ -1047,9 +1047,9 @@
   var CLASSIC_M=["James", "John", "Robert", "Michael", "William", "David", "Richard", "Joseph", "Thomas", "Charles", "Daniel", "Matthew", "Anthony", "Mark", "Donald", "Steven", "Paul", "Andrew", "Joshua", "Kenneth", "George", "Edward", "Ronald", "Timothy", "Jason", "Jeffrey", "Ryan", "Jacob", "Gary", "Nicholas", "Eric", "Jonathan", "Stephen", "Larry", "Justin", "Scott", "Brandon", "Benjamin", "Samuel", "Gregory", "Alexander", "Patrick", "Frank", "Raymond", "Jack", "Dennis", "Jerry", "Tyler", "Aaron", "Adam", "Nathan", "Henry", "Douglas", "Zachary", "Kyle", "Noah", "Ethan", "Jeremy", "Harold", "Keith", "Christian", "Roger", "Austin", "Sean", "Gerald", "Carl", "Harry", "Jordan", "Bryan", "Billy", "Bruce", "Gabriel", "Logan", "Alan", "Albert", "Willie", "Philip", "Arthur", "Lawrence", "Dylan", "Jesse"];
   var CLASSIC_F=["Mary", "Patricia", "Jennifer", "Linda", "Elizabeth", "Barbara", "Susan", "Jessica", "Sarah", "Karen", "Nancy", "Lisa", "Betty", "Margaret", "Sandra", "Ashley", "Kimberly", "Emily", "Michelle", "Dorothy", "Amanda", "Melissa", "Deborah", "Rebecca", "Laura", "Sharon", "Cynthia", "Kathleen", "Amy", "Angela", "Shirley", "Anna", "Brenda", "Pamela", "Emma", "Nicole", "Helen", "Samantha", "Katherine", "Christine", "Debra", "Rachel", "Carolyn", "Janet", "Maria", "Olivia", "Heather", "Diane", "Julie", "Joyce", "Victoria", "Kelly", "Christina", "Lauren", "Joan", "Evelyn", "Judith", "Andrea", "Hannah", "Megan", "Cheryl", "Jacqueline", "Martha", "Madison", "Teresa", "Gloria", "Sara", "Janice", "Grace", "Julia", "Judy", "Theresa", "Rose", "Beverly", "Denise", "Marilyn", "Amber", "Danielle", "Abigail", "Brittany", "Diana", "Natalie", "Sophia", "Alexis", "Lori", "Kayla"];
   var LN=["Smith", "Johnson", "Williams", "Brown", "Jones", "Garcia", "Miller", "Davis", "Rodriguez", "Martinez", "Hernandez", "Lopez", "Gonzalez", "Wilson", "Anderson", "Thomas", "Taylor", "Moore", "Jackson", "Martin", "Lee", "Perez", "Thompson", "White", "Harris", "Sanchez", "Clark", "Ramirez", "Lewis", "Robinson", "Walker", "Young", "Allen", "King", "Wright", "Scott", "Torres", "Nguyen", "Hill", "Adams", "Nelson", "Baker", "Hall", "Rivera", "Campbell", "Mitchell", "Carter", "Roberts", "Gomez", "Phillips", "Evans", "Turner", "Diaz", "Parker", "Cruz", "Edwards", "Collins", "Reyes", "Stewart", "Morris", "Morales", "Murphy", "Cook", "Rogers", "Gutierrez", "Ortiz", "Morgan", "Cooper", "Peterson", "Bailey", "Reed", "Kelly", "Howard", "Ramos", "Kim", "Cox", "Ward", "Richardson", "Watson", "Brooks", "Chavez", "Wood", "James", "Bennett", "Gray", "Mendoza", "Ruiz", "Hughes", "Price", "Alvarez", "Castillo", "Sanders", "Patel", "Myers", "Long", "Ross", "Foster", "Jimenez", "Powell", "Jenkins", "Perry", "Russell", "Sullivan", "Bell", "Coleman", "Butler", "Henderson", "Barnes", "Gonzales", "Fisher", "Vasquez", "Simmons", "Romero", "Jordan", "Patterson", "Alexander", "Hamilton", "Graham", "Reynolds", "Griffin", "Wallace", "Moreno", "West", "Cole", "Hayes", "Bryant", "Herrera", "Gibson", "Ellis", "Tran", "Medina", "Aguilar", "Stevens", "Murray", "Ford", "Marshall", "Owens", "Mcdonald", "Harrison", "Kennedy", "Wells", "Woods", "Olson", "Webb", "Washington", "Tucker", "Freeman", "Burns", "Henry", "Snyder", "Crawford", "Vega", "Mason", "Warren", "Dixon", "Gordon", "Shaw", "Holmes", "Rice", "Robertson", "Hunt", "Black", "Daniels", "Palmer", "Mills", "Nichols", "Grant", "Knight", "Ferguson", "Rose", "Stone", "Hawkins", "Dunn", "Perkins", "Hudson", "Spencer", "Gardner", "Stephens", "Payne", "Pierce", "Berry", "Matthews", "Arnold", "Wagner", "Willis", "Ray", "Watkins", "Carroll", "Duncan", "Hart", "Cunningham", "Bradley", "Lane", "Andrews", "Harper", "Fox", "Riley", "Armstrong", "Carpenter", "Weaver", "Greene", "Blackburn", "Alvarado", "Bryan"];
-  function engGen(){var ul=$("engList");ul.innerHTML="";var g=($("engGender")||{}).value||"any";var st=($("engStyle")||{}).value||"common";var cnt=1;var fmt=($("engFormat")||{}).value||"full";var poolM=st==="modern"?MODERN_M:st==="classic"?CLASSIC_M:MALE;var poolF=st==="modern"?MODERN_F:st==="classic"?CLASSIC_F:FEMALE;function pk(a){return a[Math.floor(Math.random()*a.length)];}var seen;try{seen=new Set(JSON.parse(localStorage.getItem("seenNames")||"[]"));}catch(e){seen=new Set();}
+  function jpGen(){var ul=$("engList");ul.innerHTML="";var g=($("engGender")||{}).value||"any";var fmt=($("engFormat")||{}).value||"full";var seen={};for(var i=0;i<10;i++){var t,tries=0;do{var given=pk(g==="male"?JP_M:g==="female"?JP_F:(Math.random()<0.5?JP_M:JP_F));var sur=pk(JP_LN);t=fmt==="first"?given[0]+"（"+given[1]+" / "+given[2]+"）":sur[0]+" "+given[0]+"（"+sur[1]+" "+given[1]+" / "+sur[2]+" "+given[2]+"）";tries++;}while(seen[t]&&tries<50);seen[t]=1;var li=document.createElement("li");li.textContent=t;li.title="点一下复制";li.style.cursor="pointer";(function(x){li.addEventListener("click",function(){if(navigator.clipboard)navigator.clipboard.writeText(x);toast("已复制："+x);});})(t);ul.appendChild(li);}}var JP_M=[["健","たけし","Takeshi"],["翔太","しょうた","Shota"],["大輔","だいすけ","Daisuke"],["拓也","たくや","Takuya"],["和也","かずや","Kazuya"],["直樹","なおき","Naoki"],["浩二","こうじ","Koji"],["達也","たつや","Tatsuya"],["亮","りょう","Ryo"],["翔","しょう","Sho"],["蓮","れん","Ren"],["颯太","そうた","Sota"],["悠真","ゆうま","Yuma"],["大翔","ひろと","Hiroto"],["陽翔","はると","Haruto"],["蒼","あおい","Aoi"],["樹","いつき","Itsuki"],["湊","みなと","Minato"],["陸","りく","Riku"],["悠人","ゆうと","Yuto"],["健太","けんた","Kenta"],["雄大","ゆうだい","Yudai"],["智也","ともや","Tomoya"],["修","おさむ","Osamu"]];var JP_F=[["美咲","みさき","Misaki"],["葵","あおい","Aoi"],["凛","りん","Rin"],["結衣","ゆい","Yui"],["陽菜","ひな","Hina"],["さくら","さくら","Sakura"],["美月","みづき","Mizuki"],["七海","ななみ","Nanami"],["愛","あい","Ai"],["恵","めぐみ","Megumi"],["由美","ゆみ","Yumi"],["智子","ともこ","Tomoko"],["直美","なおみ","Naomi"],["真由美","まゆみ","Mayumi"],["佳奈","かな","Kana"],["彩","あや","Aya"],["楓","かえで","Kaede"],["杏","あん","An"],["莉子","りこ","Riko"],["心春","こはる","Koharu"],["澪","みお","Mio"],["芽依","めい","Mei"],["花","はな","Hana"],["雪乃","ゆきの","Yukino"]];var JP_LN=[["佐藤","さとう","Sato"],["鈴木","すずき","Suzuki"],["高橋","たかはし","Takahashi"],["田中","たなか","Tanaka"],["伊藤","いとう","Ito"],["渡辺","わたなべ","Watanabe"],["山本","やまもと","Yamamoto"],["中村","なかむら","Nakamura"],["小林","こばやし","Kobayashi"],["加藤","かとう","Kato"],["吉田","よしだ","Yoshida"],["山田","やまだ","Yamada"],["佐々木","ささき","Sasaki"],["山口","やまぐち","Yamaguchi"],["松本","まつもと","Matsumoto"],["井上","いのうえ","Inoue"],["木村","きむら","Kimura"],["林","はやし","Hayashi"],["斎藤","さいとう","Saito"],["清水","しみず","Shimizu"],["森","もり","Mori"],["池田","いけだ","Ikeda"],["橋本","はしもと","Hashimoto"],["阿部","あべ","Abe"]];function engGen(){if(($("engLang")||{}).value==="jp"){jpGen();return;}var ul=$("engList");ul.innerHTML="";var g=($("engGender")||{}).value||"any";var st=($("engStyle")||{}).value||"common";var cnt=1;var fmt=($("engFormat")||{}).value||"full";var poolM=st==="modern"?MODERN_M:st==="classic"?CLASSIC_M:MALE;var poolF=st==="modern"?MODERN_F:st==="classic"?CLASSIC_F:FEMALE;function pk(a){return a[Math.floor(Math.random()*a.length)];}var seen;try{seen=new Set(JSON.parse(localStorage.getItem("seenNames")||"[]"));}catch(e){seen=new Set();}
 for(var i=0;i<cnt;i++){var n,tries=0;do{var first=g==="male"?pk(poolM):g==="female"?pk(poolF):pk(Math.random()<0.5?poolM:poolF);n=first;if(fmt==="full")n=first+" "+pk(LN);else if(fmt==="middle")n=first+" "+pk(g==="female"?poolF:poolM)+" "+pk(LN);tries++;}while(seen.has(n)&&tries<200);seen.add(n);try{localStorage.setItem("seenNames",JSON.stringify(Array.from(seen).slice(-5000)));}catch(e){}var li=document.createElement("li");li.textContent=n;li.style.cursor="pointer";li.title="点击复制";(function(x){li.addEventListener("click",function(){copyText(x,"姓名已复制");});})(n);ul.appendChild(li);}}
-  $("engGen").addEventListener("click",engGen);engGen();
+  $("engGen").addEventListener("click",engGen);$("engLang").addEventListener("change",engGen);engGen();
 })();
 </script>
 </body>
